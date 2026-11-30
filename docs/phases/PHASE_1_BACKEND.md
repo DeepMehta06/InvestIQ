@@ -22,22 +22,22 @@ The real Markowitz math, ML models, and Black-Litterman are Phase 2, 3, and 4. P
 Every box must be checked before Phase 2 begins.
 
 ### Documentation gate
-- [ ] All functions have Google-style docstrings
-- [ ] README backend setup section confirmed working on a clean environment
-- [ ] `runs/phase_1_status.json` written by the phase runner
+- [x] All functions have Google-style docstrings
+- [x] README backend setup section confirmed working on a clean environment
+- [x] `runs/phase_1_status.json` written by the phase runner
 
 ### Testing gate
-- [ ] `pytest backend/tests/ -v` passes — zero failures
-- [ ] Coverage ≥ 70% on new modules: `pytest --cov=backend --cov-report=term-missing`
-- [ ] `/api/v1/health` tested manually with a browser or curl
-- [ ] `/api/v1/optimize` tested manually with a curl POST
+- [x] `pytest backend/tests/ -v` passes — zero failures
+- [x] Coverage ≥ 70% on new modules: `pytest --cov=backend --cov-report=term-missing`
+- [x] `/api/v1/health` tested manually with a browser or curl
+- [x] `/api/v1/optimize` tested manually with a curl POST
 
 ### Code quality gate
-- [ ] `black backend/` — zero formatting changes
-- [ ] `isort backend/` — zero import-order changes
-- [ ] No `print()` anywhere — `logger.*` only
-- [ ] No hardcoded values — all via `settings.*`
-- [ ] No bare `except:` clauses
+- [x] `black backend/` — zero formatting changes
+- [x] `isort backend/` — zero import-order changes
+- [x] No `print()` anywhere — `logger.*` only
+- [x] No hardcoded values — all via `settings.*`
+- [x] No bare `except:` clauses
 
 ---
 

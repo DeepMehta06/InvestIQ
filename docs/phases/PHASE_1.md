@@ -12,27 +12,27 @@
 Every box must be checked before Phase 2 begins.
 
 ### Documentation gate
-- [ ] `docs/RULES.md` committed
-- [ ] `docs/ARCHITECTURE.md` committed (Mermaid diagrams only — no ASCII art)
-- [ ] `docs/DESIGN.md` committed
-- [ ] `docs/phases/PHASE_1.md` (this file) committed
-- [ ] `docs/phases/PHASE_1_BACKEND.md` (Vedant's briefing) committed
-- [ ] `README.md` complete with setup for both backend and frontend
-- [ ] All React components have JSDoc comments on their props interface
+- [x] `docs/RULES.md` committed
+- [x] `docs/ARCHITECTURE.md` committed (Mermaid diagrams only — no ASCII art)
+- [x] `docs/DESIGN.md` committed
+- [x] `docs/phases/PHASE_1.md` (this file) committed
+- [x] `docs/phases/PHASE_1_BACKEND.md` (Vedant's briefing) committed
+- [x] `README.md` complete with setup for both backend and frontend
+- [x] All React components have JSDoc comments on their props interface
 
 ### Testing gate
-- [ ] `npm run dev` — renders without errors
-- [ ] `npm run type-check` — zero TypeScript errors
-- [ ] `npm run lint` — zero ESLint errors
-- [ ] `GET /api/v1/health` called from the frontend and response shown in the status indicator
-- [ ] ConfigPanel renders all input fields correctly with no console errors
+- [x] `npm run dev` — renders without errors
+- [x] `npm run type-check` — zero TypeScript errors
+- [x] `npm run lint` — zero ESLint errors
+- [x] `GET /api/v1/health` called from the frontend and response shown in the status indicator
+- [x] ConfigPanel renders all input fields correctly with no console errors
 
 ### Review gate
-- [ ] No `any` type anywhere in TypeScript
-- [ ] No inline styles — Tailwind classes only
-- [ ] No hardcoded API URLs — all via `import.meta.env`
-- [ ] All components export exactly one default export
-- [ ] All numeric values use `font-mono` class
+- [x] No `any` type anywhere in TypeScript
+- [x] No inline styles — Tailwind classes only
+- [x] No hardcoded API URLs — all via `import.meta.env`
+- [x] All components export exactly one default export
+- [x] All numeric values use `font-mono` class
 
 ---
 

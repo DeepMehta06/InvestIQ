@@ -82,7 +82,7 @@ python scripts/run_phase_1.py     # runs all backend + frontend checks
 ## Frontend Setup
 
 ```bash
-cd portfolio-optimizer/frontend
+cd frontend
 npm install
 cp .env.example .env      # set VITE_API_URL
 npm run dev
@@ -105,7 +105,7 @@ npm run dev
 
 | Phase | Status | Owner |
 |---|---|---|
-| Phase 1 — Foundation | 🟡 In progress | Deep + Vedant |
+| Phase 1 — Foundation | 🟡 Nearly done (open: docstring, font-mono, default-export, JSDoc audits) | Deep + Vedant |
 | Phase 2 — Core Optimization | ⬜ Not started | Vedant |
 | Phase 3 — ML Enhancement | ⬜ Not started | Vedant |
 | Phase 4 — Black-Litterman | ⬜ Not started | Vedant |
