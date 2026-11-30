@@ -6,6 +6,7 @@ from backend.main import app
 
 @pytest.mark.asyncio
 async def test_health_returns_ok():
+    """Health returns ok."""
     async with AsyncClient(app=app, base_url="http://test") as client:
         response = await client.get("/api/v1/health")
     assert response.status_code == 200
@@ -17,6 +18,7 @@ async def test_health_returns_ok():
 
 @pytest.mark.asyncio
 async def test_optimize_fewer_than_two_assets_returns_error():
+    """Optimize fewer than two assets returns error."""
     async with AsyncClient(app=app, base_url="http://test") as client:
         response = await client.post(
             "/api/v1/optimize",
@@ -36,6 +38,7 @@ async def test_optimize_fewer_than_two_assets_returns_error():
 
 @pytest.mark.asyncio
 async def test_optimize_invalid_method_returns_422():
+    """Optimize invalid method returns 422."""
     async with AsyncClient(app=app, base_url="http://test") as client:
         response = await client.post(
             "/api/v1/optimize",
