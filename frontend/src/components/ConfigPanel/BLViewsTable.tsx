@@ -78,7 +78,7 @@ export default function BLViewsTable() {
                   className="flex-1 bg-surface border border-border rounded px-2 py-1 text-small font-mono text-primary
                     focus:outline-none focus:border-accent transition-colors duration-150"
                 />
-                <span className="text-small text-muted">%</span>
+                <span className="text-small font-mono text-muted">%</span>
               </div>
 
               {/* Confidence slider */}

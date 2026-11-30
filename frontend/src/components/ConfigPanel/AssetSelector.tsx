@@ -1,6 +1,15 @@
-import { ASSET_UNIVERSE, SECTOR_COLORS } from '../../types';
+import { ASSET_UNIVERSE } from '../../types';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 import type { Asset } from '../../types';
+
+/** Static Tailwind classes per sector; mirrors SECTOR_COLORS in types. */
+const SECTOR_TEXT_CLASS: Record<Asset['sector'], string> = {
+  Technology: 'text-[#6366F1]',
+  Finance: 'text-[#3B82F6]',
+  Healthcare: 'text-[#10B981]',
+  Consumer: 'text-[#F59E0B]',
+  Energy: 'text-[#EF4444]',
+};
 
 /** Groups the asset universe by sector for display. */
 function groupBySector(assets: Asset[]): Record<string, Asset[]> {
@@ -24,8 +33,7 @@ export default function AssetSelector() {
       {Object.entries(grouped).map(([sector, assets]) => (
         <div key={sector}>
           <p
-            className="text-small font-semibold mb-1.5 uppercase tracking-wider"
-            style={{ color: SECTOR_COLORS[sector as Asset['sector']] }}
+            className={`text-small font-semibold mb-1.5 uppercase tracking-wider ${SECTOR_TEXT_CLASS[sector as Asset['sector']]}`}
           >
             {sector}
           </p>
@@ -56,7 +64,7 @@ export default function AssetSelector() {
         </div>
       ))}
       <p className="text-small text-muted">
-        {selectedAssets.length} selected
+        <span className="font-mono">{selectedAssets.length}</span> selected
         {selectedAssets.length < 2 && (
           <span className="text-warning ml-1">— select at least 2</span>
         )}

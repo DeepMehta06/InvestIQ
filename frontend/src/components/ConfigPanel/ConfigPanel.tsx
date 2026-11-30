@@ -6,8 +6,13 @@ import StrategyToggle from './StrategyToggle';
 import ObjectiveSelector from './ObjectiveSelector';
 import BLViewsTable from './BLViewsTable';
 
+interface SectionHeadingProps {
+  /** Heading text rendered next to the divider line */
+  children: React.ReactNode;
+}
+
 /** Section heading with divider line used inside the config panel. */
-function SectionHeading({ children }: { children: React.ReactNode }) {
+function SectionHeading({ children }: SectionHeadingProps) {
   return (
     <div className="flex items-center gap-2 mb-2">
       <span className="text-small text-secondary font-semibold uppercase tracking-widest whitespace-nowrap">
