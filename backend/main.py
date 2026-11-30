@@ -8,14 +8,14 @@ from backend.core.logger import get_logger
 logger = get_logger(__name__)
 
 app = FastAPI(
-    title="Portfolio Optimization Engine",
+    title=settings.app_title,
     version=settings.version,
-    description="Markowitz, ML-enhanced, and Black-Litterman portfolio optimization API.",
+    description=settings.app_description,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite dev server
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -26,6 +26,7 @@ app.include_router(router)
 
 @app.on_event("startup")
 async def startup() -> None:
+    """Log startup banner and ensure the data cache directory exists."""
     logger.info("Portfolio Optimization Engine v%s starting", settings.version)
     settings.cache_dir.mkdir(exist_ok=True)
     logger.info("Data cache directory: %s", settings.cache_dir)

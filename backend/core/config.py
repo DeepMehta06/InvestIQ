@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     # API
     port: int = 8000
     version: str = "0.1.0"
+    app_title: str = "Portfolio Optimization Engine"
+    app_description: str = (
+        "Markowitz, ML-enhanced, and Black-Litterman portfolio optimization API."
+    )
+    cors_origins: list[str] = ["http://localhost:5173"]
 
     # Finance
     risk_free_rate: float = 0.05
@@ -25,9 +30,7 @@ class Settings(BaseSettings):
     rf_max_depth: int = 5
     ridge_alpha: float = 1.0
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 
 settings = Settings()
