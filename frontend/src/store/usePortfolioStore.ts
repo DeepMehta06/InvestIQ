@@ -5,11 +5,13 @@ import type {
   BLView,
   PortfolioResult,
   LoadingState,
+  SearchResult,
 } from '../types';
 
 interface PortfolioState {
   // ─── Config ────────────────────────────────────────────────────────────────
   selectedAssets: string[];
+  customAssets: SearchResult[];
   startDate: string;
   endDate: string;
   method: OptimizationMethod;
@@ -19,6 +21,8 @@ interface PortfolioState {
 
   // ─── Config setters ────────────────────────────────────────────────────────
   toggleAsset: (ticker: string) => void;
+  addCustomAsset: (asset: SearchResult) => void;
+  removeCustomAsset: (symbol: string) => void;
   setStartDate: (date: string) => void;
   setEndDate: (date: string) => void;
   setMethod: (method: OptimizationMethod) => void;
@@ -41,6 +45,7 @@ interface PortfolioState {
 
 export const usePortfolioStore = create<PortfolioState>((set) => ({
   selectedAssets: ['AAPL', 'MSFT', 'NVDA', 'JPM', 'KO'],
+  customAssets: [],
   startDate: '2021-01-01',
   endDate: '2025-01-01',
   method: 'historical',
@@ -53,6 +58,20 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
       selectedAssets: state.selectedAssets.includes(ticker)
         ? state.selectedAssets.filter((t) => t !== ticker)
         : [...state.selectedAssets, ticker],
+    })),
+  addCustomAsset: (asset) =>
+    set((state) => ({
+      customAssets: state.customAssets.some((a) => a.symbol === asset.symbol)
+        ? state.customAssets
+        : [...state.customAssets, asset],
+      selectedAssets: state.selectedAssets.includes(asset.symbol)
+        ? state.selectedAssets
+        : [...state.selectedAssets, asset.symbol],
+    })),
+  removeCustomAsset: (symbol) =>
+    set((state) => ({
+      customAssets: state.customAssets.filter((a) => a.symbol !== symbol),
+      selectedAssets: state.selectedAssets.filter((t) => t !== symbol),
     })),
   setStartDate: (startDate) => set({ startDate }),
   setEndDate: (endDate) => set({ endDate }),

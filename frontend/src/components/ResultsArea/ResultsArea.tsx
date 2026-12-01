@@ -1,10 +1,11 @@
 import { TrendingUp, ChartNoAxesColumn } from 'lucide-react';
 import MetricsRow from '../MetricsRow/MetricsRow';
+import ExplainPanel from './ExplainPanel';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 
 /**
  * Main results area. Handles four states:
- * - idle: empty state with illustration prompt
+ * - idle: short first-time guide to the three steps
  * - loading: delegated to MetricsRow skeleton
  * - error: red error banner
  * - success: MetricsRow + Phase 5 chart placeholder
@@ -14,28 +15,44 @@ export default function ResultsArea() {
 
   if (loadingState === 'idle' && !activeResult) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-surface-raised border border-border flex items-center justify-center">
-          <TrendingUp size={32} className="text-accent" />
+      <div className="mx-auto flex h-full max-w-2xl flex-col justify-center gap-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-border bg-surface-raised">
+            <TrendingUp size={24} className="text-accent" />
+          </div>
+          <div>
+            <h2 className="text-heading text-primary">
+              Split your money across stocks, with the maths shown
+            </h2>
+            <p className="text-body text-secondary">
+              Pick stocks, press Optimize, and see how much to put in each.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-heading text-primary font-semibold">
-            Configure your portfolio and click Optimize
-          </p>
-          <p className="text-body text-secondary">
-            Select assets, choose a strategy, and run the engine.
-          </p>
-        </div>
-        <div className="flex gap-3 mt-2">
-          {(['Historical', 'ML-Enhanced', 'Black-Litterman'] as const).map((s) => (
-            <span
-              key={s}
-              className="px-3 py-1 rounded-full border border-border text-small text-muted"
-            >
-              {s}
-            </span>
+        <ol className="m-0 flex list-none flex-col gap-4 p-0">
+          {[
+            [
+              'Choose what to study',
+              'Set the dates and pick at least two stocks on the left. Search finds any listing, including Indian stocks.',
+            ],
+            [
+              'Say what you want',
+              'Pick a goal: the calmest mix, the best reward for the risk, or a return you name.',
+            ],
+            [
+              'Press Optimize',
+              'The engine looks at past prices, finds the best split of your money, and grades it. Every number comes with a step-by-step explanation.',
+            ],
+          ].map(([title, body], index) => (
+            <li key={title} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
+              <span className="font-mono text-body text-secondary">{index + 1}</span>
+              <div>
+                <p className="text-body font-semibold text-primary">{title}</p>
+                <p className="text-body text-secondary">{body}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     );
   }
@@ -52,6 +69,7 @@ export default function ResultsArea() {
   return (
     <div>
       <MetricsRow />
+      <ExplainPanel />
       {/* Phase 5: EfficientFrontierChart, AllocationChart, ComparisonTable */}
       <div
         className="bg-surface border border-border border-dashed rounded-lg p-12

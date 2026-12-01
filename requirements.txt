@@ -5,6 +5,9 @@ pandas==2.2.2
 numpy==1.26.4
 scipy==1.13.0
 cvxpy==1.5.1
+# osqp/qdldl pinned: newer qdldl segfaults on import when pyarrow (loaded by pandas) is present on Windows
+osqp==0.6.7.post3
+qdldl==0.1.7.post5
 pyarrow==17.0.0
 scikit-learn==1.5.0
 python-dotenv==1.0.1

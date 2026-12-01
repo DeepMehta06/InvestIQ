@@ -7,6 +7,8 @@ interface MetricCardProps {
   valueColor?: string;
   /** Optional Tailwind background tint class for positive/negative context */
   bgTint?: string;
+  /** Plain-language one-liner explaining what the number means */
+  hint?: string;
 }
 
 /**
@@ -18,6 +20,7 @@ export default function MetricCard({
   value,
   valueColor = 'text-primary',
   bgTint,
+  hint,
 }: MetricCardProps) {
   return (
     <div
@@ -29,6 +32,7 @@ export default function MetricCard({
     >
       <span className="text-small text-secondary">{label}</span>
       <span className={`text-value font-mono font-semibold ${valueColor}`}>{value}</span>
+      {hint && <span className="text-small text-secondary">{hint}</span>}
     </div>
   );
 }

@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     trading_days_per_year: int = 252
     min_history_days: int = 252  # minimum 1 year of data required
     frontier_points: int = 500  # number of points on the Efficient Frontier
+    var_confidence: float = 0.95
+    ewma_halflife_days: int = 63
+    solver: str = "CLARABEL"
+    weight_epsilon: float = 1e-6
+    search_max_results: int = 8
+    search_quote_types: tuple[str, ...] = ("EQUITY", "ETF")
 
     # ML (Phase 3 — defined here so config is complete)
     rf_n_estimators: int = 200

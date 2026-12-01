@@ -43,9 +43,13 @@ export function useOptimize() {
 
       const result = {
         method,
+        objective: response.data.objective,
+        returnEstimator: response.data.return_estimator,
+        shrinkageIntensity: response.data.shrinkage_intensity,
         weights: response.data.weights,
         metrics: response.data.metrics,
         frontier: response.data.frontier,
+        details: response.data.details,
       };
 
       setResult(method, result);

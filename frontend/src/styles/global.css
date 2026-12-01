@@ -14,4 +14,12 @@
     color: #e2e8f0;
     font-family: 'IBM Plex Sans', sans-serif;
   }
+  ::selection {
+    background-color: #0f2044;
+    color: #e2e8f0;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #1e2d45 transparent;
+  }
 }

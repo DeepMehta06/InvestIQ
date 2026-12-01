@@ -17,8 +17,7 @@ export default function BLViewsTable() {
 
   const addView = () => setBLViews([...blViews, emptyView()]);
 
-  const removeView = (index: number) =>
-    setBLViews(blViews.filter((_, i) => i !== index));
+  const removeView = (index: number) => setBLViews(blViews.filter((_, i) => i !== index));
 
   const updateView = (index: number, patch: Partial<BLView>) =>
     setBLViews(blViews.map((v, i) => (i === index ? { ...v, ...patch } : v)));
@@ -27,7 +26,7 @@ export default function BLViewsTable() {
     <div className="flex flex-col gap-2">
       {blViews.length === 0 ? (
         <p className="text-small text-muted text-center py-3">
-          No views added. Click + to add a view.
+          No views yet. Add one to tell the engine what you expect from a stock.
         </p>
       ) : (
         <div className="flex flex-col gap-2">

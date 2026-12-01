@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import pytest
 
-from backend.data.fetcher import compute_log_returns
+from backend.data.fetcher import compute_log_returns, compute_simple_returns
 
 
 def test_log_returns_shape():
@@ -28,3 +28,48 @@ def test_log_returns_values():
     returns = compute_log_returns(prices)
     expected = np.log(110.0 / 100.0)
     assert abs(returns["AAPL"].iloc[0] - expected) < 1e-10
+
+
+def test_simple_returns_values():
+    """Simple returns should match P_t / P_{t-1} - 1."""
+    prices = pd.DataFrame(
+        {"AAPL": [100.0, 110.0, 99.0]}, index=pd.date_range("2024-01-01", periods=3)
+    )
+    returns = compute_simple_returns(prices)
+    assert returns.shape == (2, 1)
+    assert returns["AAPL"].iloc[0] == pytest.approx(0.10)
+    assert returns["AAPL"].iloc[1] == pytest.approx(-0.10)
+
+
+def _download_stub(frame):
+    def fake(*args, **kwargs):
+        return frame
+
+    return fake
+
+
+def test_unknown_ticker_gets_specific_error(monkeypatch, tmp_path):
+    """A ticker Yahoo returns nothing for is reported as missing, not short."""
+    from backend.data import fetcher
+
+    index = pd.date_range("2022-01-03", periods=300, freq="B")
+    columns = pd.MultiIndex.from_product([["Close"], ["AAPL", "NOPE"]])
+    frame = pd.DataFrame(index=index, columns=columns, dtype=float)
+    frame[("Close", "AAPL")] = 100.0
+    monkeypatch.setattr(fetcher.yf, "download", _download_stub(frame))
+    monkeypatch.setattr(fetcher.settings, "cache_dir", tmp_path)
+    with pytest.raises(ValueError, match="No price data found for NOPE"):
+        fetcher.fetch_prices(["AAPL", "NOPE"], "2022-01-01", "2023-06-01")
+
+
+def test_short_history_keeps_insufficient_data_error(monkeypatch, tmp_path):
+    """A ticker with some but too little data keeps the insufficient-data error."""
+    from backend.data import fetcher
+
+    index = pd.date_range("2024-01-01", periods=50, freq="B")
+    columns = pd.MultiIndex.from_product([["Close"], ["AAPL", "NEW"]])
+    frame = pd.DataFrame(100.0, index=index, columns=columns)
+    monkeypatch.setattr(fetcher.yf, "download", _download_stub(frame))
+    monkeypatch.setattr(fetcher.settings, "cache_dir", tmp_path)
+    with pytest.raises(ValueError, match="Insufficient data: AAPL"):
+        fetcher.fetch_prices(["AAPL", "NEW"], "2024-01-01", "2024-03-15")

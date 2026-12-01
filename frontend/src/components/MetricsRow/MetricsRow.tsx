@@ -32,32 +32,38 @@ export default function MetricsRow() {
     <div className="grid grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
       <MetricCard
         label="Expected Return"
+        hint="Yearly gain the model expects"
         value={formatPct(m.expected_return, true)}
         valueColor="text-positive"
         bgTint="bg-positive-dim"
       />
       <MetricCard
         label="Volatility"
+        hint="How much it swings in a year"
         value={formatPct(m.volatility)}
       />
       <MetricCard
         label="Sharpe Ratio"
+        hint="Reward for each unit of risk"
         value={m.sharpe_ratio.toFixed(2)}
         valueColor="text-positive"
       />
       <MetricCard
         label="Max Drawdown"
+        hint="Worst fall from a peak"
         value={formatPct(m.max_drawdown)}
         valueColor="text-negative"
         bgTint="bg-negative-dim"
       />
       <MetricCard
         label="VaR (95%)"
+        hint="Loss on a bad day (1 in 20)"
         value={formatPct(m.var_95)}
         valueColor="text-negative"
       />
       <MetricCard
         label="CVaR (95%)"
+        hint="Average loss on the worst days"
         value={formatPct(m.cvar_95)}
         valueColor="text-warning"
       />

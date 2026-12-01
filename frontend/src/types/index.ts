@@ -2,6 +2,7 @@
 
 export type OptimizationMethod = 'historical' | 'ml' | 'bl';
 export type OptimizationObjective = 'max_sharpe' | 'min_variance' | 'target_return';
+export type ReturnEstimator = 'sample' | 'ewma' | 'shrinkage';
 
 export interface BLView {
   asset: string;
@@ -18,6 +19,7 @@ export interface OptimizeRequest {
   risk_free_rate: number; // decimal, default 0.05
   target_return: number | null;
   bl_views: BLView[] | null;
+  return_estimator?: ReturnEstimator; // optional, backend defaults to 'sample'
 }
 
 // ─── Response types ──────────────────────────────────────────────────────────
@@ -44,12 +46,38 @@ export interface FrontierPoint {
   weights: PortfolioWeights;
 }
 
+export interface AssetDetail {
+  ticker: string;
+  weight: number; // share of the portfolio, decimal
+  expected_return: number; // annualised, decimal
+  volatility: number; // annualised, decimal
+}
+
+export interface CalculationDetails {
+  risk_free_rate: number;
+  trading_days_per_year: number;
+  var_confidence: number; // e.g. 0.95
+  trading_days: number; // days of price history used
+  period: { start: string; end: string };
+  assets: AssetDetail[];
+  max_drawdown_peak_date: string;
+  max_drawdown_trough_date: string;
+  worst_day: number;
+  best_day: number;
+  days_beyond_var: number;
+}
+
 export interface OptimizeResponseData {
   weights: PortfolioWeights;
   metrics: RiskMetrics;
   frontier: FrontierPoint[];
+  details: CalculationDetails;
+  min_variance_point: FrontierPoint | null;
+  max_sharpe_point: FrontierPoint | null;
   method: OptimizationMethod;
   objective: OptimizationObjective;
+  return_estimator: ReturnEstimator;
+  shrinkage_intensity: number | null;
   assets: string[];
   date_range: { start: string; end: string };
 }
@@ -69,13 +97,28 @@ export interface HealthData {
 
 export type HealthResponse = ApiResponse<HealthData>;
 
+// ─── Ticker search ───────────────────────────────────────────────────────────
+
+export interface SearchResult {
+  symbol: string; // Yahoo Finance ticker, e.g. RELIANCE.NS
+  name: string;
+  exchange: string; // e.g. NSE, Bombay, NASDAQ
+  type: string; // EQUITY | ETF
+}
+
+export type SearchResponse = ApiResponse<SearchResult[]>;
+
 // ─── Frontend state types ────────────────────────────────────────────────────
 
 export interface PortfolioResult {
   method: OptimizationMethod;
+  objective: OptimizationObjective;
+  returnEstimator: ReturnEstimator;
+  shrinkageIntensity: number | null;
   weights: PortfolioWeights;
   metrics: RiskMetrics;
   frontier: FrontierPoint[];
+  details: CalculationDetails;
 }
 
 export type LoadingState = 'idle' | 'loading' | 'success' | 'error';

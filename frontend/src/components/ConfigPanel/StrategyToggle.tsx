@@ -9,6 +9,8 @@ interface StrategyOption {
   label: string;
   /** Short descriptor shown below the label */
   description: string;
+  /** Phase in which this strategy becomes available, or null if ready now */
+  comingIn: string | null;
   /** Lucide icon to render */
   Icon: React.ComponentType<{ size?: number; className?: string }>;
 }
@@ -17,19 +19,22 @@ const STRATEGIES: StrategyOption[] = [
   {
     value: 'historical',
     label: 'Historical',
-    description: 'Mean-Variance',
+    description: 'Assumes the past repeats',
+    comingIn: null,
     Icon: TrendingUp,
   },
   {
     value: 'ml',
     label: 'ML-Enhanced',
-    description: 'Covariance est.',
+    description: 'A model predicts returns',
+    comingIn: 'Phase 3',
     Icon: BrainCircuit,
   },
   {
     value: 'bl',
     label: 'Black-Litterman',
-    description: 'Views-driven',
+    description: 'Blends in your own opinions',
+    comingIn: 'Phase 4',
     Icon: BarChart2,
   },
 ];
@@ -43,7 +48,7 @@ export default function StrategyToggle() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      {STRATEGIES.map(({ value, label, description, Icon }) => {
+      {STRATEGIES.map(({ value, label, description, comingIn, Icon }) => {
         const isActive = method === value;
         return (
           <button
@@ -60,14 +65,16 @@ export default function StrategyToggle() {
               }
             `}
           >
-            <Icon
-              size={16}
-              className={isActive ? 'text-accent' : 'text-muted'}
-            />
-            <div className="flex flex-col min-w-0">
+            <Icon size={16} className={isActive ? 'text-accent' : 'text-muted'} />
+            <div className="flex flex-col min-w-0 flex-1">
               <span className="text-small font-semibold leading-none">{label}</span>
-              <span className="text-small text-muted leading-none mt-0.5">{description}</span>
+              <span className="text-small text-secondary leading-none mt-1">{description}</span>
             </div>
+            {comingIn && (
+              <span className="flex-shrink-0 rounded border border-border px-1.5 py-0.5 text-small text-secondary">
+                {comingIn}
+              </span>
+            )}
           </button>
         );
       })}

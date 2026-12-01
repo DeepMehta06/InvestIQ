@@ -3,6 +3,7 @@ from typing import Optional
 from pydantic import BaseModel, field_validator
 
 from backend.core.config import settings
+from backend.optimization.estimators import RETURN_ESTIMATORS
 
 
 class BLView(BaseModel):
@@ -42,6 +43,7 @@ class OptimizeRequest(BaseModel):
     risk_free_rate: float = settings.risk_free_rate
     target_return: Optional[float] = None
     bl_views: Optional[list[BLView]] = None
+    return_estimator: str = "sample"  # "sample" | "ewma" | "shrinkage"
 
     @field_validator("method")
     @classmethod
@@ -59,6 +61,26 @@ class OptimizeRequest(BaseModel):
         """
         if v not in ("historical", "ml", "bl"):
             raise ValueError(f"method must be one of: historical, ml, bl. Got: {v}")
+        return v
+
+    @field_validator("return_estimator")
+    @classmethod
+    def valid_return_estimator(cls, v: str) -> str:
+        """Validate the expected-return estimator name.
+
+        Args:
+            v: Estimator identifier supplied by the client.
+
+        Returns:
+            The validated estimator identifier.
+
+        Raises:
+            ValueError: If the estimator is not supported.
+        """
+        if v not in RETURN_ESTIMATORS:
+            raise ValueError(
+                f"return_estimator must be one of: {', '.join(RETURN_ESTIMATORS)}. Got: {v}"
+            )
         return v
 
     @field_validator("objective")

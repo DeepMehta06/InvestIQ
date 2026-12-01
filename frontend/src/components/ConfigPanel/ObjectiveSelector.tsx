@@ -14,17 +14,17 @@ const OBJECTIVES: ObjectiveOption[] = [
   {
     value: 'max_sharpe',
     label: 'Max Sharpe',
-    description: 'Highest risk-adjusted return',
+    description: 'Most return for each unit of risk',
   },
   {
     value: 'min_variance',
     label: 'Min Variance',
-    description: 'Lowest portfolio volatility',
+    description: 'Calmest mix, smallest ups and downs',
   },
   {
     value: 'target_return',
     label: 'Target Return',
-    description: 'Hit a specified return',
+    description: 'Least risk that still hits your goal',
   },
 ];
 
@@ -72,7 +72,7 @@ export default function ObjectiveSelector() {
               >
                 {label}
               </span>
-              <span className="text-small text-muted leading-none mt-0.5">{description}</span>
+              <span className="text-small text-secondary leading-none mt-1">{description}</span>
             </div>
           </label>
         );
@@ -80,9 +80,12 @@ export default function ObjectiveSelector() {
 
       {/* Target return input — only shown when target_return is selected */}
       {objective === 'target_return' && (
-        <div className="mt-1 flex items-center gap-2">
-          <label htmlFor="target-return-input" className="text-small text-secondary whitespace-nowrap">
-            Target %
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <label
+            htmlFor="target-return-input"
+            className="text-small text-secondary whitespace-nowrap"
+          >
+            Yearly target %
           </label>
           <input
             id="target-return-input"
@@ -96,9 +99,13 @@ export default function ObjectiveSelector() {
               setTargetReturn(isNaN(v) ? null : v / 100);
             }}
             placeholder="e.g. 15"
-            className="w-full bg-surface border border-border rounded-md px-2.5 py-1.5 text-small font-mono text-primary
-              placeholder:text-muted focus:outline-none focus:border-accent transition-colors duration-150"
+            className="flex-1 min-w-0 bg-surface border border-border rounded-md px-2.5 py-1.5 text-small font-mono text-primary
+              placeholder:text-secondary focus:outline-none focus:border-accent transition-colors duration-150"
           />
+          <p className="w-full text-small text-secondary">
+            Must sit between the lowest and highest yearly return among your stocks, or the engine
+            will tell you the range that works.
+          </p>
         </div>
       )}
     </div>

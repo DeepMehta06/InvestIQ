@@ -5,19 +5,29 @@ import AssetSelector from './AssetSelector';
 import StrategyToggle from './StrategyToggle';
 import ObjectiveSelector from './ObjectiveSelector';
 import BLViewsTable from './BLViewsTable';
+import InfoTip from '../common/InfoTip';
 
 interface SectionHeadingProps {
   /** Heading text rendered next to the divider line */
   children: React.ReactNode;
+  /** Accessible name for the help button; omit to hide the help button */
+  helpLabel?: string;
+  /** Plain-language explanation of what this section controls */
+  help?: React.ReactNode;
 }
 
 /** Section heading with divider line used inside the config panel. */
-function SectionHeading({ children }: SectionHeadingProps) {
+function SectionHeading({ children, helpLabel, help }: SectionHeadingProps) {
   return (
-    <div className="flex items-center gap-2 mb-2">
+    <div className="relative flex items-center gap-2 mb-2">
       <span className="text-small text-secondary font-semibold uppercase tracking-widest whitespace-nowrap">
         {children}
       </span>
+      {help && helpLabel && (
+        <InfoTip label={helpLabel} fullWidth>
+          {help}
+        </InfoTip>
+      )}
       <div className="flex-1 h-px bg-border" />
     </div>
   );
@@ -33,15 +43,8 @@ function SectionHeading({ children }: SectionHeadingProps) {
  * - Optimize button
  */
 export default function ConfigPanel() {
-  const {
-    startDate,
-    endDate,
-    method,
-    selectedAssets,
-    loadingState,
-    setStartDate,
-    setEndDate,
-  } = usePortfolioStore();
+  const { startDate, endDate, method, selectedAssets, loadingState, setStartDate, setEndDate } =
+    usePortfolioStore();
 
   const { runOptimization } = useOptimize();
   const isLoading = loadingState === 'loading';
@@ -51,7 +54,12 @@ export default function ConfigPanel() {
     <div className="flex flex-col gap-5 p-4">
       {/* ── Date range ───────────────────────────────────────────── */}
       <section>
-        <SectionHeading>Date Range</SectionHeading>
+        <SectionHeading
+          helpLabel="What is the date range?"
+          help="The stretch of past history the engine studies. It looks at how each stock's price moved day by day between these two dates. A longer range gives more evidence, but older history may not describe today. At least one year is needed."
+        >
+          Date Range
+        </SectionHeading>
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <label htmlFor="start-date" className="text-small text-muted w-10 flex-shrink-0">
@@ -84,27 +92,47 @@ export default function ConfigPanel() {
 
       {/* ── Strategy ─────────────────────────────────────────────── */}
       <section>
-        <SectionHeading>Strategy</SectionHeading>
+        <SectionHeading
+          helpLabel="What is a strategy?"
+          help="How the engine forms an opinion about each stock's future return. Historical assumes the past repeats and is the only one ready today. The other two arrive in later phases."
+        >
+          Strategy
+        </SectionHeading>
         <StrategyToggle />
       </section>
 
       {/* ── Objective ────────────────────────────────────────────── */}
       <section>
-        <SectionHeading>Objective</SectionHeading>
+        <SectionHeading
+          helpLabel="What is an objective?"
+          help="What counts as the best portfolio. The engine tries every way of splitting your money across the chosen stocks and returns the split that does best on this goal."
+        >
+          Objective
+        </SectionHeading>
         <ObjectiveSelector />
       </section>
 
       {/* ── BL Views (conditional) ───────────────────────────────── */}
       {method === 'bl' && (
         <section>
-          <SectionHeading>BL Views</SectionHeading>
+          <SectionHeading
+            helpLabel="What are views?"
+            help="Your own opinions, one per row. For example: NVDA will return 25% a year, and you are 70% sure. The engine blends them with the market's neutral starting point. A more confident view moves the result further."
+          >
+            BL Views
+          </SectionHeading>
           <BLViewsTable />
         </section>
       )}
 
       {/* ── Assets ───────────────────────────────────────────────── */}
       <section>
-        <SectionHeading>Assets</SectionHeading>
+        <SectionHeading
+          helpLabel="What are assets?"
+          help="The stocks and ETFs to split your money across. Pick at least two. Search finds any Yahoo Finance listing. Indian stocks end in .NS (NSE) or .BO (BSE), for example TCS.NS."
+        >
+          Assets
+        </SectionHeading>
         <AssetSelector />
       </section>
 
