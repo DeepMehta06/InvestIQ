@@ -51,7 +51,7 @@ With the server running, the frontend team can verify the backend independently:
 # Health check
 curl http://localhost:8000/api/v1/health
 
-# Optimize (stub — returns uniform weights)
+# Optimize (historical method; optional "return_estimator": sample | ewma | shrinkage)
 curl -X POST http://localhost:8000/api/v1/optimize \
   -H "Content-Type: application/json" \
   -d '{
@@ -66,7 +66,13 @@ curl -X POST http://localhost:8000/api/v1/optimize \
   }'
 ```
 
-> `/optimize` downloads real prices from Yahoo Finance (cached in `CACHE_DIR`), so the first call needs internet access. Weights and metrics are stubs until Phase 2.
+> `/optimize` downloads real prices from Yahoo Finance (cached in `CACHE_DIR`), so the first call needs internet access. The `ml` and `bl` methods return a "not available yet" error until Phases 3 and 4.
+
+Compare the return estimators out-of-sample:
+
+```bash
+python scripts/evaluate_estimators.py AAPL MSFT NVDA JPM KO XOM --start 2015-01-01 --end 2025-01-01
+```
 
 ### Backend checks
 
@@ -106,7 +112,7 @@ npm run dev
 | Phase | Status | Owner |
 |---|---|---|
 | Phase 1 — Foundation | 🟡 Nearly done (open: docstring, font-mono, default-export, JSDoc audits) | Deep + Vedant |
-| Phase 2 — Core Optimization | ⬜ Not started | Vedant |
+| Phase 2 — Core Optimization | ✅ Complete (historical method) | Vedant |
 | Phase 3 — ML Enhancement | ⬜ Not started | Vedant |
 | Phase 4 — Black-Litterman | ⬜ Not started | Vedant |
 | Phase 5 — Frontend Charts | ⬜ Not started | Deep |
@@ -118,6 +124,7 @@ npm run dev
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/v1/health` | Service health check |
+| GET | `/api/v1/search?q=` | Find stocks and ETFs by name or ticker (any Yahoo Finance listing, e.g. `reliance`, `TCS.NS`) |
 | POST | `/api/v1/optimize` | Run portfolio optimization |
 
 ---

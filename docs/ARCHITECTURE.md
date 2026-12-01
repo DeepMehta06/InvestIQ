@@ -227,10 +227,12 @@ This is the agreed interface between Vedant's backend and Deep's frontend. Neith
   "objective": "max_sharpe",
   "risk_free_rate": 0.05,
   "target_return": null,
-  "bl_views": null
+  "bl_views": null,
+  "return_estimator": "sample"
 }
 ```
 
+`return_estimator` options (optional, default `"sample"`): `"sample"` | `"ewma"` | `"shrinkage"`
 `method` options: `"historical"` | `"ml"` | `"bl"`
 `objective` options: `"max_sharpe"` | `"min_variance"` | `"target_return"`
 
@@ -275,8 +277,12 @@ For Black-Litterman, `bl_views` shape:
         "weights": { "AAPL": 0.10, "MSFT": 0.35, ... }
       }
     ],
+    "min_variance_point": { "volatility": 0.081, "expected_return": 0.071, "sharpe": 0.26, "weights": { "...": 0.0 } },
+    "max_sharpe_point": { "volatility": 0.112, "expected_return": 0.147, "sharpe": 1.21, "weights": { "...": 0.0 } },
     "method": "historical",
     "objective": "max_sharpe",
+    "return_estimator": "sample",
+    "shrinkage_intensity": null,
     "assets": ["AAPL", "MSFT", "NVDA", "JPM", "XOM", "KO"],
     "date_range": { "start": "2022-01-01", "end": "2026-01-01" }
   },
@@ -316,6 +322,7 @@ For Black-Litterman, `bl_views` shape:
 portfolio-optimizer/
 ├── backend/
 │   ├── api/
+│   │   ├── models.py              # Request validation
 │   │   └── routes.py              # FastAPI route handlers
 │   ├── core/
 │   │   ├── config.py              # Settings, constants, env vars
@@ -323,12 +330,16 @@ portfolio-optimizer/
 │   ├── data/
 │   │   └── fetcher.py             # yfinance wrapper, caching
 │   ├── optimization/
+│   │   ├── estimators.py          # Expected returns + Ledoit-Wolf covariance
 │   │   ├── markowitz.py           # Traditional optimizer
+│   │   ├── pipeline.py            # Orchestrates a full optimize request
 │   │   ├── ml_optimizer.py        # ML return forecasting + optimizer
 │   │   ├── black_litterman.py     # BL model
 │   │   └── frontier.py            # Efficient Frontier generator
 │   ├── risk/
 │   │   └── metrics.py             # All risk metric calculations
+│   ├── evaluation/
+│   │   └── walk_forward.py        # Out-of-sample estimator comparison
 │   ├── tests/
 │   │   ├── test_markowitz.py
 │   │   ├── test_ml_optimizer.py
@@ -382,8 +393,10 @@ portfolio-optimizer/
 |---|---|---|
 | Backend framework | FastAPI | Async, automatic OpenAPI docs, clean request/response typing |
 | Data source | yfinance | Free, reliable, covers all required global equities |
-| Optimization solver | scipy.optimize + cvxpy | scipy for speed on standard problems, cvxpy for constrained QP |
+| Optimization solver | cvxpy (Clarabel) | One solver for every objective and the frontier; convex, deterministic, parametrised re-solves for the 500-point frontier. scipy is used only for statistics (normal quantile) |
 | Covariance estimation | Ledoit-Wolf shrinkage | More stable than sample covariance with < 5 years of data |
+| Expected-return estimation | Selectable: sample mean, EWMA, shrinkage | Plain means are noisy; alternatives are compared out-of-sample with the walk-forward script |
+| Return type | Simple (arithmetic) returns | Portfolio return is then exactly the weighted sum of asset returns |
 | ML models | Ridge Regression + Random Forest | Interpretable, low overfitting risk, fast to retrain |
 | Frontend framework | React 18 | Component model suits the multi-panel dashboard |
 | Charting library | Recharts | React-native, composable, hover interactions built-in |
