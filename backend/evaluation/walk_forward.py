@@ -1,26 +1,43 @@
-"""Walk-forward comparison of expected-return estimators.
+"""Walk-forward comparison of portfolio strategies.
 
 For each rolling window the portfolio is fitted on a training period only and
 then scored on the following test period it has never seen. This measures
 out-of-sample behaviour, unlike the in-sample report card the API returns.
+
+``compare_estimators`` compares the three historical return estimators.
+``compare_with_ml`` adds the blended ML strategy, the raw (unblended) ML
+strategy and an equal-weight baseline, all over identical windows. Results over
+a few dozen windows are indicative only; they carry no significance test.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 
 from backend.core.config import settings
+from backend.core.logger import get_logger
+from backend.ml.features import build_dataset
+from backend.ml.forecaster import forecast
 from backend.optimization.estimators import RETURN_ESTIMATORS, estimate
 from backend.optimization.markowitz import optimize
+from backend.optimization.ml_optimizer import estimates_from_forecast
+
+logger = get_logger(__name__)
+
+EQUAL_WEIGHT = "equal_weight"
+ML_BLEND = "ml_blend"
+ML_RAW = "ml_raw"
+ML_STRATEGIES = (ML_BLEND, ML_RAW)
+ALL_STRATEGIES = (*RETURN_ESTIMATORS, EQUAL_WEIGHT, *ML_STRATEGIES)
 
 
 @dataclass(frozen=True)
 class WalkForwardResult:
-    """Out-of-sample summary for one estimator.
+    """Out-of-sample summary for one strategy.
 
     Attributes:
-        estimator: Estimator name.
+        estimator: Strategy name.
         n_windows: Number of rolling windows evaluated.
         annual_return: Annualised mean of the stitched out-of-sample returns.
         annual_volatility: Annualised volatility of the stitched returns.
@@ -40,6 +57,45 @@ class WalkForwardResult:
     failed_windows: int
 
 
+@dataclass
+class _Accumulator:
+    stitched: list[np.ndarray] = field(default_factory=list)
+    max_weights: list[float] = field(default_factory=list)
+    failed: int = 0
+
+    def add(self, test: pd.DataFrame, weights: np.ndarray) -> None:
+        self.stitched.append(test.to_numpy() @ weights)
+        self.max_weights.append(float(weights.max()))
+
+
+def _summarise(name: str, acc: _Accumulator, rf: float) -> WalkForwardResult:
+    if not acc.stitched:
+        raise ValueError(f"Every window failed to optimise for '{name}'.")
+    path = np.concatenate(acc.stitched)
+    days = settings.trading_days_per_year
+    annual_return = float(path.mean() * days)
+    annual_vol = float(path.std(ddof=1) * np.sqrt(days))
+    wealth = np.cumprod(1.0 + path)
+    peaks = np.maximum.accumulate(wealth)
+    return WalkForwardResult(
+        estimator=name,
+        n_windows=len(acc.stitched),
+        annual_return=annual_return,
+        annual_volatility=annual_vol,
+        sharpe=(annual_return - rf) / annual_vol if annual_vol > 0 else 0.0,
+        max_drawdown=float(np.min(wealth / peaks - 1.0)),
+        avg_max_weight=float(np.mean(acc.max_weights)),
+        failed_windows=acc.failed,
+    )
+
+
+def _windows(n_days: int, train_days: int, test_days: int):
+    start = 0
+    while start + train_days + test_days <= n_days:
+        yield start, start + train_days, start + train_days + test_days
+        start += test_days
+
+
 def run_walk_forward(
     returns: pd.DataFrame,
     estimator: str,
@@ -48,7 +104,7 @@ def run_walk_forward(
     test_days: int = 63,
     risk_free_rate: float | None = None,
 ) -> WalkForwardResult:
-    """Evaluate one estimator with rolling train/test windows.
+    """Evaluate one historical estimator with rolling train/test windows.
 
     Args:
         returns: Daily simple returns, shape (days, n_assets).
@@ -68,42 +124,15 @@ def run_walk_forward(
     if len(returns) < train_days + test_days:
         raise ValueError("Not enough history for one train/test window.")
 
-    stitched: list[np.ndarray] = []
-    max_weights: list[float] = []
-    failed = 0
-    start = 0
-    while start + train_days + test_days <= len(returns):
-        train = returns.iloc[start : start + train_days]
-        test = returns.iloc[start + train_days : start + train_days + test_days]
-        start += test_days
+    acc = _Accumulator()
+    for a, b, c in _windows(len(returns), train_days, test_days):
+        train, test = returns.iloc[a:b], returns.iloc[b:c]
         try:
             inputs = estimate(train, estimator)
-            weights = optimize(inputs.mu, inputs.cov, objective, rf)
+            acc.add(test, optimize(inputs.mu, inputs.cov, objective, rf))
         except ValueError:
-            failed += 1
-            continue
-        stitched.append(test.to_numpy() @ weights)
-        max_weights.append(float(weights.max()))
-
-    if not stitched:
-        raise ValueError("Every window failed to optimise.")
-
-    path = np.concatenate(stitched)
-    days = settings.trading_days_per_year
-    annual_return = float(path.mean() * days)
-    annual_vol = float(path.std(ddof=1) * np.sqrt(days))
-    wealth = np.cumprod(1.0 + path)
-    peaks = np.maximum.accumulate(wealth)
-    return WalkForwardResult(
-        estimator=estimator,
-        n_windows=len(stitched),
-        annual_return=annual_return,
-        annual_volatility=annual_vol,
-        sharpe=(annual_return - rf) / annual_vol if annual_vol > 0 else 0.0,
-        max_drawdown=float(np.min(wealth / peaks - 1.0)),
-        avg_max_weight=float(np.mean(max_weights)),
-        failed_windows=failed,
-    )
+            acc.failed += 1
+    return _summarise(estimator, acc, rf)
 
 
 def compare_estimators(
@@ -113,7 +142,7 @@ def compare_estimators(
     test_days: int = 63,
     risk_free_rate: float | None = None,
 ) -> list[WalkForwardResult]:
-    """Run the walk-forward evaluation for every supported estimator.
+    """Run the walk-forward evaluation for every historical estimator.
 
     Args:
         returns: Daily simple returns, shape (days, n_assets).
@@ -131,3 +160,71 @@ def compare_estimators(
         )
         for name in RETURN_ESTIMATORS
     ]
+
+
+def compare_with_ml(
+    returns: pd.DataFrame,
+    objective: str = "max_sharpe",
+    train_days: int | None = None,
+    test_days: int = 63,
+    risk_free_rate: float | None = None,
+) -> list[WalkForwardResult]:
+    """Compare every strategy, including ML, over identical rolling windows.
+
+    The forecaster is trained once per window and shared by the blended and
+    raw ML strategies. The equal-weight baseline ignores the training data.
+
+    Args:
+        returns: Daily simple returns, shape (days, n_assets).
+        objective: Optimization objective, max_sharpe or min_variance.
+        train_days: Trading days used to fit each window. Defaults to
+            ``settings.ml_eval_train_days``.
+        test_days: Trading days each fitted portfolio is held for.
+        risk_free_rate: Annual risk-free rate. Defaults to settings.
+
+    Returns:
+        One result per strategy, in the order of ALL_STRATEGIES.
+
+    Raises:
+        ValueError: If the history is too short for a single window.
+    """
+    rf = settings.risk_free_rate if risk_free_rate is None else risk_free_rate
+    train_days = settings.ml_eval_train_days if train_days is None else train_days
+    if len(returns) < train_days + test_days:
+        raise ValueError("Not enough history for one train/test window.")
+
+    n_assets = returns.shape[1]
+    accs = {name: _Accumulator() for name in ALL_STRATEGIES}
+    blends = {ML_BLEND: settings.ml_blend_weight, ML_RAW: 1.0}
+
+    for a, b, c in _windows(len(returns), train_days, test_days):
+        train, test = returns.iloc[a:b], returns.iloc[b:c]
+
+        for name in RETURN_ESTIMATORS:
+            try:
+                inputs = estimate(train, name)
+                accs[name].add(test, optimize(inputs.mu, inputs.cov, objective, rf))
+            except ValueError:
+                accs[name].failed += 1
+
+        accs[EQUAL_WEIGHT].add(test, np.full(n_assets, 1.0 / n_assets))
+
+        try:
+            dataset = build_dataset(train)
+            fitted = forecast(dataset)
+        except ValueError as exc:
+            logger.warning("ML window skipped: %s", exc)
+            for name in ML_STRATEGIES:
+                accs[name].failed += 1
+            continue
+        for name in ML_STRATEGIES:
+            try:
+                inputs = estimates_from_forecast(
+                    train, dataset, fitted, blends[name]
+                ).estimates
+                accs[name].add(test, optimize(inputs.mu, inputs.cov, objective, rf))
+            except ValueError:
+                accs[name].failed += 1
+        logger.info("Walk-forward window ending %s done", train.index[-1].date())
+
+    return [_summarise(name, accs[name], rf) for name in ALL_STRATEGIES]
