@@ -31,10 +31,26 @@ class Settings(BaseSettings):
     search_max_results: int = 8
     search_quote_types: tuple[str, ...] = ("EQUITY", "ETF")
 
-    # ML (Phase 3 — defined here so config is complete)
+    # ML (Phase 3)
     rf_n_estimators: int = 200
     rf_max_depth: int = 5
+    rf_min_samples_leaf: int = 50
+    rf_max_features: float = 0.33
     ridge_alpha: float = 1.0
+    ml_blend_weight: float = 0.5
+    ml_blend_base_estimator: str = "shrinkage"
+    ml_cache_size: int = 16
+    ml_eval_train_days: int = 1008
+    ml_cv_splits: int = 5
+    ml_random_seed: int = 42
+    ml_n_jobs: int = -1
+    ml_horizon_days: int = 21
+    ml_min_history_days: int = 756
+    ml_momentum_windows: tuple[int, ...] = (5, 21, 63, 126)
+    ml_volatility_windows: tuple[int, ...] = (21, 63)
+    ml_ma_short_days: int = 20
+    ml_ma_long_days: int = 60
+    ml_high_window_days: int = 252
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
