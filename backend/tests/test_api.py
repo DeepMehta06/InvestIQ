@@ -91,11 +91,50 @@ async def test_optimize_unimplemented_method_returns_error(
     monkeypatch.setattr(pipeline, "fetch_prices", lambda *a, **k: synthetic_prices)
     async with AsyncClient(app=app, base_url="http://test") as client:
         response = await client.post(
-            "/api/v1/optimize", json={**PAYLOAD, "method": "ml"}
+            "/api/v1/optimize", json={**PAYLOAD, "method": "bl"}
         )
     body = response.json()
     assert body["success"] is False
     assert "not available yet" in body["error"]
+
+
+@pytest.mark.asyncio
+async def test_optimize_ml_returns_forecast_details(monkeypatch, long_prices):
+    """The ml method returns weights plus the ML explanation block."""
+    monkeypatch.setattr(pipeline, "fetch_prices", lambda *a, **k: long_prices)
+    async with AsyncClient(app=app, base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/optimize", json={**PAYLOAD, "method": "ml", "ml_blend": 0.25}
+        )
+    body = response.json()
+    assert body["success"] is True
+    data = body["data"]
+    assert sum(data["weights"].values()) == pytest.approx(1.0, abs=1e-4)
+    assert data["ml_details"]["blend_weight"] == 0.25
+    assert len(data["ml_details"]["stocks"]) == 4
+
+
+@pytest.mark.asyncio
+async def test_optimize_ml_short_history_returns_error(monkeypatch, synthetic_prices):
+    """Too little history for ML comes back as a plain error message."""
+    monkeypatch.setattr(pipeline, "fetch_prices", lambda *a, **k: synthetic_prices)
+    async with AsyncClient(app=app, base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/optimize", json={**PAYLOAD, "method": "ml"}
+        )
+    body = response.json()
+    assert body["success"] is False
+    assert "needs at least" in body["error"]
+
+
+@pytest.mark.asyncio
+async def test_optimize_ml_blend_out_of_range_returns_422():
+    """A blend outside 0 to 1 fails request validation."""
+    async with AsyncClient(app=app, base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/optimize", json={**PAYLOAD, "method": "ml", "ml_blend": 1.5}
+        )
+    assert response.status_code == 422
 
 
 @pytest.mark.asyncio

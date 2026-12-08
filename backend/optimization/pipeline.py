@@ -8,6 +8,7 @@ from backend.data.fetcher import compute_simple_returns, fetch_prices
 from backend.optimization.estimators import estimate
 from backend.optimization.frontier import generate_frontier, portfolio_point
 from backend.optimization.markowitz import max_sharpe, min_variance, optimize
+from backend.optimization.ml_optimizer import ml_details, ml_estimates
 from backend.risk.metrics import calculation_details, compute_risk_metrics
 
 logger = get_logger(__name__)
@@ -34,15 +35,22 @@ def run_pipeline(request: OptimizeRequest) -> dict:
     Raises:
         ValueError: For data problems, unsupported methods or infeasible inputs.
     """
-    if request.method != "historical":
+    if request.method not in ("historical", "ml"):
         raise ValueError(
             f"Method '{request.method}' is not available yet. "
-            "Only 'historical' is supported in this release."
+            "Only 'historical' and 'ml' are supported in this release."
         )
 
     prices = fetch_prices(request.assets, request.start_date, request.end_date)
     returns = compute_simple_returns(prices[request.assets])
-    inputs = estimate(returns, request.return_estimator)
+
+    ml_payload = None
+    if request.method == "ml":
+        ml_result = ml_estimates(returns, request.ml_blend)
+        inputs = ml_result.estimates
+        ml_payload = ml_details(ml_result)
+    else:
+        inputs = estimate(returns, request.return_estimator)
 
     weights = optimize(
         inputs.mu,
@@ -82,8 +90,9 @@ def run_pipeline(request: OptimizeRequest) -> dict:
         ),
         "method": request.method,
         "objective": request.objective,
-        "return_estimator": request.return_estimator,
+        "return_estimator": inputs.estimator,
         "shrinkage_intensity": inputs.shrinkage_intensity,
+        "ml_details": ml_payload,
         "assets": request.assets,
         "date_range": {"start": request.start_date, "end": request.end_date},
     }

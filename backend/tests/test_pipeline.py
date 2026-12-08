@@ -53,11 +53,15 @@ def test_pipeline_target_return_missing_raises():
         run_pipeline(_request(objective="target_return", target_return=None))
 
 
-@pytest.mark.parametrize("method", ["ml", "bl"])
-def test_unimplemented_methods_raise(method):
-    """ML and Black-Litterman are not available until later phases."""
+def test_black_litterman_not_available_yet():
+    """Black-Litterman stays unavailable until its phase."""
     with pytest.raises(ValueError, match="not available yet"):
-        run_pipeline(_request(method=method))
+        run_pipeline(_request(method="bl"))
+
+
+def test_historical_result_has_no_ml_details():
+    """The historical method reports no ML block."""
+    assert run_pipeline(_request())["ml_details"] is None
 
 
 def test_max_sharpe_dominates_min_variance_sharpe():

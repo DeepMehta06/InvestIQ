@@ -44,6 +44,7 @@ class OptimizeRequest(BaseModel):
     target_return: Optional[float] = None
     bl_views: Optional[list[BLView]] = None
     return_estimator: str = "sample"  # "sample" | "ewma" | "shrinkage"
+    ml_blend: Optional[float] = None  # weight on ML forecast, 0.0 - 1.0
 
     @field_validator("method")
     @classmethod
@@ -81,6 +82,24 @@ class OptimizeRequest(BaseModel):
             raise ValueError(
                 f"return_estimator must be one of: {', '.join(RETURN_ESTIMATORS)}. Got: {v}"
             )
+        return v
+
+    @field_validator("ml_blend")
+    @classmethod
+    def valid_ml_blend(cls, v: Optional[float]) -> Optional[float]:
+        """Validate the ML blend weight.
+
+        Args:
+            v: Weight on the ML forecast supplied by the client, or None.
+
+        Returns:
+            The validated weight.
+
+        Raises:
+            ValueError: If the weight is outside [0, 1].
+        """
+        if v is not None and not 0.0 <= v <= 1.0:
+            raise ValueError("ml_blend must be between 0 and 1")
         return v
 
     @field_validator("objective")

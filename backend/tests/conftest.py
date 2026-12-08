@@ -28,6 +28,25 @@ def synthetic_returns() -> pd.DataFrame:
 
 
 @pytest.fixture(scope="session")
+def long_returns() -> pd.DataFrame:
+    """Seeded 1500-day returns with persistent drift, long enough for the ML path."""
+    rng = np.random.default_rng(11)
+    n_days = 1500
+    drift = np.zeros((n_days, len(TICKERS)))
+    for t in range(1, n_days):
+        drift[t] = 0.98 * drift[t - 1] + rng.normal(0, 0.0006, len(TICKERS))
+    values = drift + ANNUAL_DRIFT / 252 + rng.normal(0, 0.01, (n_days, len(TICKERS)))
+    index = pd.bdate_range("2018-01-01", periods=n_days)
+    return pd.DataFrame(values, index=index, columns=TICKERS)
+
+
+@pytest.fixture(scope="session")
+def long_prices(long_returns: pd.DataFrame) -> pd.DataFrame:
+    """Price series that reproduce the long returns exactly."""
+    return 100.0 * (1.0 + long_returns).cumprod()
+
+
+@pytest.fixture(scope="session")
 def synthetic_prices(synthetic_returns: pd.DataFrame) -> pd.DataFrame:
     """Price series that reproduce the synthetic returns exactly."""
     return 100.0 * (1.0 + synthetic_returns).cumprod()
