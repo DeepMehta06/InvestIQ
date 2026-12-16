@@ -26,8 +26,8 @@ const STRATEGIES: StrategyOption[] = [
   {
     value: 'ml',
     label: 'ML-Enhanced',
-    description: 'A model predicts returns',
-    comingIn: 'Phase 3',
+    description: 'A model learns from past patterns',
+    comingIn: null,
     Icon: BrainCircuit,
   },
   {

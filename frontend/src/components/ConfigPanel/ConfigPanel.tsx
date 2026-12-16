@@ -5,6 +5,7 @@ import AssetSelector from './AssetSelector';
 import StrategyToggle from './StrategyToggle';
 import ObjectiveSelector from './ObjectiveSelector';
 import BLViewsTable from './BLViewsTable';
+import BlendControl from './BlendControl';
 import InfoTip from '../common/InfoTip';
 
 interface SectionHeadingProps {
@@ -39,6 +40,7 @@ function SectionHeading({ children, helpLabel, help }: SectionHeadingProps) {
  * - Strategy toggle (Historical / ML / BL)
  * - Objective selector (Max Sharpe / Min Variance / Target Return)
  * - Asset selector chip grid
+ * - Model blend slider (conditional on method === 'ml')
  * - BL Views table (conditional on method === 'bl')
  * - Optimize button
  */
@@ -56,7 +58,7 @@ export default function ConfigPanel() {
       <section>
         <SectionHeading
           helpLabel="What is the date range?"
-          help="The stretch of past history the engine studies. It looks at how each stock's price moved day by day between these two dates. A longer range gives more evidence, but older history may not describe today. At least one year is needed."
+          help="The stretch of past history the engine studies. It looks at how each stock's price moved day by day between these two dates. A longer range gives more evidence, but older history may not describe today. At least one year is needed, and the ML-Enhanced strategy needs at least three."
         >
           Date Range
         </SectionHeading>
@@ -94,7 +96,7 @@ export default function ConfigPanel() {
       <section>
         <SectionHeading
           helpLabel="What is a strategy?"
-          help="How the engine forms an opinion about each stock's future return. Historical assumes the past repeats and is the only one ready today. The other two arrive in later phases."
+          help="How the engine forms an opinion about each stock's future return. Historical assumes the past repeats. ML-Enhanced trains a model on past price patterns to forecast next month, then mixes that forecast with the historical estimate. It is not guaranteed to do better, and the results show how well it did on data it had not seen. Black-Litterman arrives in a later phase."
         >
           Strategy
         </SectionHeading>
@@ -111,6 +113,19 @@ export default function ConfigPanel() {
         </SectionHeading>
         <ObjectiveSelector />
       </section>
+
+      {/* ── ML blend (conditional) ───────────────────────────────── */}
+      {method === 'ml' && (
+        <section>
+          <SectionHeading
+            helpLabel="What does trust in the model mean?"
+            help="The model's forecast is noisy, so it is mixed with the cautious historical estimate rather than used alone. At 50% each stock's expected return is half past average and half model forecast. Lower it to lean on history, raise it to lean on the model."
+          >
+            Model Blend
+          </SectionHeading>
+          <BlendControl />
+        </section>
+      )}
 
       {/* ── BL Views (conditional) ───────────────────────────────── */}
       {method === 'bl' && (
@@ -155,7 +170,7 @@ export default function ConfigPanel() {
         {isLoading ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Optimizing…
+            {method === 'ml' ? 'Training model…' : 'Optimizing…'}
           </>
         ) : (
           <>
