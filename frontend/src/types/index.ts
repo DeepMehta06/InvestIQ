@@ -20,6 +20,7 @@ export interface OptimizeRequest {
   target_return: number | null;
   bl_views: BLView[] | null;
   return_estimator?: ReturnEstimator; // optional, backend defaults to 'sample'
+  ml_blend?: number; // optional, ml method only: weight on the ML forecast, 0 to 1
 }
 
 // ─── Response types ──────────────────────────────────────────────────────────
@@ -67,11 +68,52 @@ export interface CalculationDetails {
   days_beyond_var: number;
 }
 
+export type MLModelName = 'ridge' | 'random_forest' | 'ensemble' | 'naive';
+
+export interface MLStock {
+  ticker: string;
+  features: Record<string, number>; // clue name -> value on the forecast date
+  ridge: number; // horizon return forecast, decimal
+  random_forest: number;
+  ensemble: number;
+  ml_annual_return: number; // ensemble forecast scaled to a year
+  historical_annual_return: number; // cautious historical estimate
+  blended_annual_return: number; // value the optimizer used
+}
+
+export interface MLScore {
+  mse: number;
+  r2_vs_naive: number | null; // above 0 = beat the "average month" guess
+  hit_rate: number; // share of rows with the right sign
+  rank_ic: number | null; // rank correlation across stocks, null with < 3 stocks
+}
+
+export interface MLValidation {
+  n_folds: number;
+  n_test_rows: number;
+  test_start: string;
+  test_end: string;
+  scores: Record<MLModelName, MLScore>;
+}
+
+export interface MLDetails {
+  horizon_days: number;
+  as_of: string;
+  annualisation_factor: number;
+  blend_weight: number;
+  base_estimator: ReturnEstimator;
+  model_weights: { ridge: number; random_forest: number };
+  stocks: MLStock[];
+  validation: MLValidation;
+  importances: { ridge: Record<string, number>; random_forest: Record<string, number> };
+}
+
 export interface OptimizeResponseData {
   weights: PortfolioWeights;
   metrics: RiskMetrics;
   frontier: FrontierPoint[];
   details: CalculationDetails;
+  ml_details: MLDetails | null;
   min_variance_point: FrontierPoint | null;
   max_sharpe_point: FrontierPoint | null;
   method: OptimizationMethod;
@@ -119,6 +161,7 @@ export interface PortfolioResult {
   metrics: RiskMetrics;
   frontier: FrontierPoint[];
   details: CalculationDetails;
+  mlDetails: MLDetails | null;
 }
 
 export type LoadingState = 'idle' | 'loading' | 'success' | 'error';

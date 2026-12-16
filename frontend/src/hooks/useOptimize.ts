@@ -11,6 +11,7 @@ export function useOptimize() {
     objective,
     targetReturn,
     blViews,
+    mlBlend,
     setResult,
     setActiveResult,
     setLoadingState,
@@ -32,6 +33,7 @@ export function useOptimize() {
       risk_free_rate: 0.05,
       target_return: objective === 'target_return' ? targetReturn : null,
       bl_views: method === 'bl' ? blViews : null,
+      ...(method === 'ml' ? { ml_blend: mlBlend } : {}),
     };
 
     try {
@@ -50,6 +52,7 @@ export function useOptimize() {
         metrics: response.data.metrics,
         frontier: response.data.frontier,
         details: response.data.details,
+        mlDetails: response.data.ml_details,
       };
 
       setResult(method, result);

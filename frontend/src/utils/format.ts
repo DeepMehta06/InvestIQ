@@ -15,6 +15,11 @@ export function readableDate(iso: string): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** Formats a whole number with thousands separators, e.g. 9350 -> "9,350". */
+export function count(value: number): string {
+  return value.toLocaleString('en-US');
+}
+
 /** Percentage formatted for LaTeX, escaping the percent sign. */
 export function texPct(value: number, digits = 2): string {
   return `${(value * 100).toFixed(digits)}\\%`;

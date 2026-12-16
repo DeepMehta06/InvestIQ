@@ -18,6 +18,7 @@ interface PortfolioState {
   objective: OptimizationObjective;
   targetReturn: number | null;
   blViews: BLView[];
+  mlBlend: number;
 
   // ─── Config setters ────────────────────────────────────────────────────────
   toggleAsset: (ticker: string) => void;
@@ -29,6 +30,7 @@ interface PortfolioState {
   setObjective: (objective: OptimizationObjective) => void;
   setTargetReturn: (value: number | null) => void;
   setBLViews: (views: BLView[]) => void;
+  setMlBlend: (blend: number) => void;
 
   // ─── Results — one slot per method ────────────────────────────────────────
   results: Partial<Record<OptimizationMethod, PortfolioResult>>;
@@ -52,6 +54,7 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   objective: 'max_sharpe',
   targetReturn: null,
   blViews: [],
+  mlBlend: 0.5,
 
   toggleAsset: (ticker) =>
     set((state) => ({
@@ -79,6 +82,7 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   setObjective: (objective) => set({ objective }),
   setTargetReturn: (targetReturn) => set({ targetReturn }),
   setBLViews: (blViews) => set({ blViews }),
+  setMlBlend: (mlBlend) => set({ mlBlend }),
 
   results: {},
   activeResult: null,
