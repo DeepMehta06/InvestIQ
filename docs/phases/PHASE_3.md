@@ -2,7 +2,7 @@
 
 Adds the `ml` method. A learner forecasts each stock's return over the next month from past price behaviour; the forecast is blended with a cautious historical estimate and handed to the same Markowitz optimizer, frontier and risk engine as Phase 2. Black-Litterman still returns "not available yet" until Phase 4.
 
-Backend status: complete. Frontend (sidebar switch, forecast table, report card, worked explanation) is the remaining step and is tracked in the checklist below.
+Status: complete, backend and frontend.
 
 ## What was built
 
@@ -14,6 +14,24 @@ Backend status: complete. Frontend (sidebar switch, forecast table, report card,
 | `backend/optimization/pipeline.py` | `ml` method wired in next to `historical` |
 | `backend/evaluation/walk_forward.py` | `compare_with_ml`: six strategies over identical rolling windows |
 | `scripts/evaluate_estimators.py` | `--with-ml` flag for the comparison |
+
+## Frontend
+
+| Piece | Responsibility |
+|---|---|
+| `ConfigPanel/StrategyToggle.tsx` | ML-Enhanced option is live (no phase badge) |
+| `ConfigPanel/BlendControl.tsx` | "Model Blend" slider, 0 to 100% in steps of 5, shown only for the ML strategy; sends `ml_blend` |
+| `ResultsArea/MLPanel.tsx` | Verdict (beat, matched or lost to the plain "average month" guess), per-stock forecast table (model, past average, mixed, your money), report card, and the clues the forest leaned on most |
+| `ResultsArea/MLExplainSteps.tsx` | Four extra numbered steps in the walkthrough, each with LaTeX formulas and the user's own numbers: the clues, the two models' forecasts, the mix with history, and the accuracy report card. The stock holding the most money is the worked example |
+| `ResultsArea/explain/` | `Step`, `Formula` and `Prose`, extracted from `ExplainPanel` so both panels share them |
+| `utils/ml.ts` | Plain-language clue names, clue formatting, and the verdict rule (within 0.5% of the guess counts as a tie) |
+
+Behaviour worth knowing:
+
+- The verdict is derived only from the backend's out-of-sample score. It reads "The model did not beat a plain guess" whenever the ensemble was less accurate than the baseline, and it says so in warning colours rather than hiding it.
+- While the model trains the results area shows a status line explaining that the first run can take 10 to 30 seconds; the Optimize button reads "Training model…".
+- Steps after the ML steps are renumbered automatically, so the Historical and ML walkthroughs share the same maths for expected return, volatility, Sharpe, drawdown, VaR and CVaR.
+- Verified live against the running backend: a 5-stock, 2021 to 2025 ML run returned in about 7 seconds. On that run the model scored worse than the plain guess (ensemble skill about -34%), the panel reported it as such, and every worked number in the walkthrough matched the tables.
 
 ## The clues (features)
 
@@ -42,7 +60,7 @@ All window lengths, the horizon and the minimum history are settings in `backend
 
 ## Contract additions (non-breaking)
 
-Request: optional `ml_blend` (0 to 1, ml method only). Response: `ml_details`, `null` for the historical method. For the ml method `return_estimator` in the response is `shrinkage` (the blend base) and `shrinkage_intensity` is that estimator's value. Full shape in `docs/ARCHITECTURE.md` section 8. `frontend/src/types/index.ts` still needs the matching types (frontend step).
+Request: optional `ml_blend` (0 to 1, ml method only). Response: `ml_details`, `null` for the historical method. For the ml method `return_estimator` in the response is `shrinkage` (the blend base) and `shrinkage_intensity` is that estimator's value. Full shape in `docs/ARCHITECTURE.md` section 8. The matching types (`MLDetails`, `MLStock`, `MLScore`, `MLValidation`) are in `frontend/src/types/index.ts`.
 
 ## What the report card says, honestly
 
@@ -90,6 +108,8 @@ Limits: two baskets of well-known large caps picked with hindsight (survivorship
 - [x] `ml` method wired into `/optimize`; Black-Litterman still unavailable
 - [x] Walk-forward comparison with raw ML and equal-weight baseline
 - [x] `black`, `isort`, `pytest` clean (104 tests)
-- [ ] Frontend: enable the ML option, types for `ml_details`, forecast table, report card, worked explanation panel, blend control
-- [ ] Frontend type-check, lint and build clean
-- [ ] Live check of the ml method in the browser
+- [x] Frontend: enable the ML option, types for `ml_details`, forecast table, report card, worked explanation panel, blend control
+- [x] Frontend type-check, lint and build clean
+- [x] Live check of the ml method in the browser (desktop; the phone-width layout is a known gap, see below)
+
+Known gap: below tablet width the app shell keeps the sidebar and results side by side instead of stacking them, so the results are cramped on a phone. This predates Phase 3 and is not fixed here.

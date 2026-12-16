@@ -136,7 +136,7 @@ npm run dev
 |---|---|---|
 | Phase 1 — Foundation | ✅ Complete | Deep + Vedant |
 | Phase 2 — Core Optimization | ✅ Complete (historical method) | Vedant |
-| Phase 3 — ML Enhancement | 🟡 Backend complete (features, forecaster, blended optimizer, evaluation); frontend pending | Vedant (backend), Deep (frontend) |
+| Phase 3 — ML Enhancement | ✅ Complete (backend and frontend) | Vedant (backend), Deep (frontend) |
 | Phase 4 — Black-Litterman | ⬜ Not started | Vedant |
 | Phase 5 — Frontend Charts | ⬜ Not started | Deep |
 

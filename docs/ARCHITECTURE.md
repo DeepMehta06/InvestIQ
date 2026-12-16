@@ -7,7 +7,9 @@
 
 ## 1. System overview
 
-A quantitative portfolio construction engine. The user selects assets, a date range, and an optimization strategy. The backend fetches historical market data, runs the selected optimization pipeline (Traditional Markowitz, ML-Enhanced, or Black-Litterman), and returns portfolio weights, risk metrics, and the full Efficient Frontier. The frontend renders everything interactively.
+A quantitative portfolio construction engine. The user selects assets, a date range, and an optimization strategy. The backend fetches historical market data, runs the selected optimization pipeline (Historical Markowitz, ML-Enhanced, or Black-Litterman), and returns portfolio weights, risk metrics, and the full Efficient Frontier. The frontend shows the result with a step-by-step explanation of every number.
+
+Implementation status: the Historical and ML-Enhanced pipelines, the risk engine, the frontier generator, ticker search and the worked-calculation explanations are built. Black-Litterman (section 5) and the interactive charts (frontier scatter, allocation bar, strategy comparison table) are planned and are drawn here as the target design.
 
 ```mermaid
 flowchart TD
@@ -16,25 +18,26 @@ flowchart TD
     end
 
     subgraph FE["Frontend — React + TypeScript"]
-        CP["ConfigPanel\n(assets, dates, strategy, objective, BL views)"]
+        CP["ConfigPanel\n(assets with search, dates, strategy, objective, ML blend, BL views)"]
         MR["MetricsRow\n(Return, Volatility, Sharpe, Drawdown, VaR, CVaR)"]
-        EF["EfficientFrontierChart\n(interactive scatter + hover tooltips)"]
-        AC["AllocationChart\n(horizontal bar, weights by asset)"]
-        CT["ComparisonTable\n(Historical vs ML vs BL)"]
+        MLP["MLPanel + ExplainPanel\n(forecasts, report card, worked calculations)"]
+        EF["EfficientFrontierChart — planned\n(interactive scatter + hover tooltips)"]
+        AC["AllocationChart — planned\n(horizontal bar, weights by asset)"]
+        CT["ComparisonTable — planned\n(Historical vs ML vs BL)"]
     end
 
     subgraph API["Backend API — FastAPI (Python)"]
         OPT["POST /api/v1/optimize"]
-        FRT["GET /api/v1/frontier"]
+        SRCH["GET /api/v1/search"]
         HLTH["GET /api/v1/health"]
     end
 
     subgraph PIPE["Optimization Pipeline"]
-        DATA["Data Layer\nyfinance → daily prices → log returns"]
+        DATA["Data Layer\nyfinance → daily prices → simple returns"]
         PRE["Preprocessing\nclean, align, compute covariance matrix"]
-        TRAD["Traditional Pipeline\nmean returns → Markowitz → weights"]
-        ML["ML Pipeline\nfeature engineering → Ridge + Random Forest → predicted returns → Markowitz"]
-        BL["Black-Litterman Pipeline\nmarket equilibrium + user views → adjusted returns → Markowitz"]
+        TRAD["Historical Pipeline\nreturn estimator → Markowitz → weights"]
+        ML["ML Pipeline\nfeatures → Ridge + Random Forest → forecast → blend with history → Markowitz"]
+        BL["Black-Litterman Pipeline — planned\nmarket equilibrium + user views → adjusted returns → Markowitz"]
         RISK["Risk Engine\nSharpe, Sortino, VaR, CVaR, Max Drawdown"]
         FRONT["Frontier Generator\n500-point Efficient Frontier"]
     end
@@ -53,6 +56,7 @@ flowchart TD
     FRONT -->|weights, metrics, frontier points| OPT
     OPT -->|JSON response| FE
     MR --> U
+    MLP --> U
     EF --> U
     AC --> U
     CT --> U
@@ -68,8 +72,8 @@ flowchart TD
     B["yfinance\nfetch daily OHLCV data"]
     C["Raw price DataFrame\nshape: (trading_days × n_assets)"]
     D["Data cleaning\ndrop missing, forward-fill gaps, align dates"]
-    E["Log returns\nln(P_t / P_{t-1})\nshape: (trading_days-1 × n_assets)"]
-    F["Expected returns vector\nμ shape: (n_assets,)"]
+    E["Simple returns\nP_t / P_{t-1} - 1\nshape: (trading_days-1 × n_assets)"]
+    F["Expected returns vector\nμ shape: (n_assets,)\nsample, EWMA or shrinkage"]
     G["Covariance matrix\nΣ shape: (n_assets × n_assets)"]
     H["Ledoit-Wolf shrinkage\n(regularised Σ)"]
 
@@ -102,7 +106,7 @@ flowchart TD
         O3["Target Return\nmin wᵀΣw\ns.t. wᵀμ=target, Σw=1, w≥0"]
     end
 
-    B["scipy.optimize / cvxpy\nquadratic program solver"]
+    B["cvxpy (Clarabel)\nconvex solver"]
     C["Optimal weights vector\nw* shape: (n_assets,)"]
 
     A --> OBJ
@@ -161,7 +165,9 @@ Key rules:
 
 ---
 
-## 5. Black-Litterman pipeline
+## 5. Black-Litterman pipeline (planned, Phase 4)
+
+Not implemented yet: `method: "bl"` returns a "not available yet" error. The design below is the target.
 
 ```mermaid
 flowchart TD
@@ -229,7 +235,7 @@ flowchart TD
 
 ## 8. API contract
 
-This is the agreed interface between Vedant's backend and Deep's frontend. Neither side changes this without telling the other.
+This is the interface between the backend and the frontend. The TypeScript types in `frontend/src/types/index.ts` and the Pydantic models in `backend/api/models.py` must change together with this section, and new fields are added as optional so existing clients keep working.
 
 ### `POST /api/v1/optimize`
 
@@ -418,19 +424,26 @@ portfolio-optimizer/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── ConfigPanel/
+│   │   │   ├── AppShell/, TopBar/
+│   │   │   ├── ConfigPanel/        # asset search, strategy, objective, model blend
 │   │   │   ├── MetricsRow/
-│   │   │   ├── EfficientFrontierChart/
-│   │   │   ├── AllocationChart/
-│   │   │   └── ComparisonTable/
+│   │   │   ├── ResultsArea/        # MLPanel, ExplainPanel, MLExplainSteps, explain/
+│   │   │   ├── common/             # InfoTip, Tex (KaTeX)
+│   │   │   ├── EfficientFrontierChart/   # planned
+│   │   │   ├── AllocationChart/          # planned
+│   │   │   └── ComparisonTable/          # planned
 │   │   ├── hooks/
-│   │   │   └── useOptimize.ts     # Optimization API call + state
+│   │   │   ├── useOptimize.ts     # Optimization API call + state
+│   │   │   └── useTickerSearch.ts # Debounced ticker search
 │   │   ├── store/
 │   │   │   └── usePortfolioStore.ts
 │   │   ├── services/
 │   │   │   └── apiService.ts
 │   │   ├── types/
 │   │   │   └── index.ts
+│   │   ├── utils/
+│   │   │   ├── format.ts          # Percent, date, number formatting
+│   │   │   └── ml.ts              # ML clue names and verdict rule
 │   │   └── styles/
 │   │       └── global.css
 │   ├── public/
@@ -442,10 +455,11 @@ portfolio-optimizer/
 │   └── phases/
 │       ├── PHASE_1.md
 │       ├── PHASE_1_BACKEND.md
-│       └── ...
+│       ├── PHASE_2.md
+│       └── PHASE_3.md
 ├── scripts/
-│   ├── run_phase_1.py
-│   └── run_all_phases.py
+│   ├── run_phase_1.py             # Runs all backend + frontend checks
+│   └── evaluate_estimators.py     # Out-of-sample strategy comparison
 ├── runs/                          # Phase status files — gitignored
 ├── .env.example
 ├── .gitignore
@@ -470,7 +484,8 @@ portfolio-optimizer/
 | ML forecast use | Blended 50/50 with the shrinkage estimate, not used raw | Markowitz amplifies input error; raw forecasts concentrate the portfolio and can make max Sharpe infeasible |
 | ML validation | Expanding-window walk-forward with a one-horizon purge gap | Overlapping 21-day labels would otherwise leak between train and test |
 | ML honesty | Report card against a naive average-month baseline, shown to the user | Skill is not assumed; the UI reports when the models do not beat the baseline |
-| Frontend framework | React 18 | Component model suits the multi-panel dashboard |
+| Frontend framework | React 19 with Vite | Component model suits the multi-panel dashboard; fast dev server and build |
+| Maths rendering | KaTeX | Renders the worked formulas in LaTeX with the user's own numbers |
 | Charting library | Recharts | React-native, composable, hover interactions built-in |
 | Frontend state | Zustand | Lightweight, no boilerplate, sufficient for this scale |
 | Styling | Tailwind CSS | Enforces the design token system, no CSS file sprawl |
