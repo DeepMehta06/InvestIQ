@@ -11,7 +11,7 @@ graph TD
     UI["React + Zustand Frontend\n(Vite, TypeScript, Tailwind)"]
     API["FastAPI Backend\n(/api/v1)"]
     OPT["Optimization Core\n(scipy, cvxpy)"]
-    ML["ML Covariance Estimator\n(scikit-learn)"]
+    ML["ML Return Forecaster\n(scikit-learn: Ridge + Random Forest)"]
     BL["Black-Litterman Module"]
     DATA["Data Layer\n(yfinance + cache)"]
 
@@ -66,12 +66,35 @@ curl -X POST http://localhost:8000/api/v1/optimize \
   }'
 ```
 
-> `/optimize` downloads real prices from Yahoo Finance (cached in `CACHE_DIR`), so the first call needs internet access. The `ml` and `bl` methods return a "not available yet" error until Phases 3 and 4.
+> `/optimize` downloads real prices from Yahoo Finance (cached in `CACHE_DIR`), so the first call needs internet access. The `bl` method returns a "not available yet" error until Phase 4.
+
+ML-enhanced method (needs at least 3 years of history; first call trains the models and can take 10 to 30 seconds, repeats of the same request are cached):
+
+```bash
+curl -X POST http://localhost:8000/api/v1/optimize \
+  -H "Content-Type: application/json" \
+  -d '{
+    "assets": ["AAPL","MSFT","JPM","XOM","JNJ"],
+    "start_date": "2015-01-01",
+    "end_date": "2025-01-01",
+    "method": "ml",
+    "objective": "max_sharpe",
+    "ml_blend": 0.5
+  }'
+```
+
+`ml_blend` (0 to 1, optional, default 0.5) is the weight on the ML forecast versus the cautious historical estimate. The response adds an `ml_details` block with per-stock forecasts, an out-of-sample report card against a naive baseline, and feature importances. The ML method is not guaranteed to beat the historical methods; see `docs/phases/PHASE_3.md` for the evidence.
 
 Compare the return estimators out-of-sample:
 
 ```bash
 python scripts/evaluate_estimators.py AAPL MSFT NVDA JPM KO XOM --start 2015-01-01 --end 2025-01-01
+```
+
+Add `--with-ml` to also score the ML strategies and an equal-weight baseline (retrains every window, expect several minutes):
+
+```bash
+python scripts/evaluate_estimators.py AAPL MSFT JPM XOM JNJ KO --start 2010-01-01 --end 2025-01-01 --with-ml
 ```
 
 ### Backend checks
@@ -111,9 +134,9 @@ npm run dev
 
 | Phase | Status | Owner |
 |---|---|---|
-| Phase 1 — Foundation | 🟡 Nearly done (open: docstring, font-mono, default-export, JSDoc audits) | Deep + Vedant |
+| Phase 1 — Foundation | ✅ Complete | Deep + Vedant |
 | Phase 2 — Core Optimization | ✅ Complete (historical method) | Vedant |
-| Phase 3 — ML Enhancement | ⬜ Not started | Vedant |
+| Phase 3 — ML Enhancement | 🟡 Backend complete (features, forecaster, blended optimizer, evaluation); frontend pending | Vedant (backend), Deep (frontend) |
 | Phase 4 — Black-Litterman | ⬜ Not started | Vedant |
 | Phase 5 — Frontend Charts | ⬜ Not started | Deep |
 
