@@ -1,5 +1,6 @@
 import { TrendingUp, ChartNoAxesColumn } from 'lucide-react';
 import MetricsRow from '../MetricsRow/MetricsRow';
+import MLPanel from './MLPanel';
 import ExplainPanel from './ExplainPanel';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 
@@ -8,10 +9,10 @@ import { usePortfolioStore } from '../../store/usePortfolioStore';
  * - idle: short first-time guide to the three steps
  * - loading: delegated to MetricsRow skeleton
  * - error: red error banner
- * - success: MetricsRow + Phase 5 chart placeholder
+ * - success: MetricsRow + ML panel (ML strategy only) + worked explanation + Phase 5 chart placeholder
  */
 export default function ResultsArea() {
-  const { loadingState, errorMessage, activeResult } = usePortfolioStore();
+  const { loadingState, errorMessage, activeResult, method } = usePortfolioStore();
 
   if (loadingState === 'idle' && !activeResult) {
     return (
@@ -68,7 +69,14 @@ export default function ResultsArea() {
 
   return (
     <div>
+      {loadingState === 'loading' && method === 'ml' && (
+        <p role="status" className="mb-3 max-w-2xl text-body text-secondary">
+          Training the model on your stocks' price history. The first run usually takes 10 to 30
+          seconds; repeating the same request is much quicker.
+        </p>
+      )}
       <MetricsRow />
+      <MLPanel />
       <ExplainPanel />
       {/* Phase 5: EfficientFrontierChart, AllocationChart, ComparisonTable */}
       <div

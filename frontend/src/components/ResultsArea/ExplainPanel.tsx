@@ -1,48 +1,12 @@
 import Tex from '../common/Tex';
+import Step from './explain/Step';
+import Formula from './explain/Formula';
+import Prose from './explain/Prose';
+import MLExplainSteps from './MLExplainSteps';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 import { pct, readableDate, signedPct, texPct } from '../../utils/format';
+import { ML_STEP_COUNT } from '../../utils/ml';
 import type { PortfolioResult } from '../../types';
-
-interface StepProps {
-  /** Position in the calculation sequence, starting at 1 */
-  n: number;
-  /** Short plain-language name of what this step works out */
-  title: string;
-  /** Explanation, formula, and worked numbers for the step */
-  children: React.ReactNode;
-}
-
-/** One numbered stage of the calculation. The order matters, so numbering carries meaning. */
-function Step({ n, title, children }: StepProps) {
-  return (
-    <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-t border-border py-5 first:border-t-0">
-      <span className="font-mono text-body text-secondary">{n}</span>
-      <div className="flex max-w-3xl flex-col gap-3">
-        <h3 className="text-body font-semibold text-primary">{title}</h3>
-        {children}
-      </div>
-    </li>
-  );
-}
-
-interface FormulaProps {
-  /** LaTeX for the formula and its worked numbers */
-  tex: string;
-}
-
-/** Shaded block that holds one formula so it stands apart from the prose. */
-function Formula({ tex }: FormulaProps) {
-  return (
-    <div className="rounded-md border border-border bg-surface-raised px-4 py-2">
-      <Tex tex={tex} block />
-    </div>
-  );
-}
-
-/** Plain-language paragraph with a readable line length. */
-function Prose({ children }: { children: React.ReactNode }) {
-  return <p className="text-body text-secondary">{children}</p>;
-}
 
 const ESTIMATOR_TEXT: Record<PortfolioResult['returnEstimator'], string> = {
   sample:
@@ -61,7 +25,8 @@ export default function ExplainPanel() {
   const { activeResult } = usePortfolioStore();
   if (!activeResult) return null;
 
-  const { metrics: m, details: d, returnEstimator, shrinkageIntensity } = activeResult;
+  const { metrics: m, details: d, returnEstimator, shrinkageIntensity, mlDetails } = activeResult;
+  const offset = mlDetails ? ML_STEP_COUNT : 0;
   const held = [...d.assets].filter((a) => a.weight >= 0.0005).sort((a, b) => b.weight - a.weight);
   const table = [...d.assets].sort((a, b) => b.weight - a.weight);
 
@@ -113,8 +78,19 @@ export default function ExplainPanel() {
             </Prose>
           </Step>
 
-          <Step n={2} title="What we learned about each stock">
+          <Step
+            n={2}
+            title={mlDetails ? 'The cautious historical estimate' : 'What we learned about each stock'}
+          >
             <Prose>{ESTIMATOR_TEXT[returnEstimator]}</Prose>
+            {mlDetails && (
+              <Prose>
+                With the ML-Enhanced strategy this is only the historical half of each stock's
+                expected return. The model's half and how the two are mixed are worked out in steps
+                3 to {2 + ML_STEP_COUNT}; the yearly return in the table below is the final mixed
+                figure the optimizer used.
+              </Prose>
+            )}
             <Formula
               tex={
                 returnEstimator === 'sample'
@@ -188,7 +164,9 @@ export default function ExplainPanel() {
             </div>
           </Step>
 
-          <Step n={3} title="Expected return of the whole portfolio">
+          {mlDetails && <MLExplainSteps startAt={3} details={mlDetails} result={activeResult} />}
+
+          <Step n={3 + offset} title="Expected return of the whole portfolio">
             <Prose>
               The portfolio's expected return is each stock's return, weighted by how much money is
               in it, added up.
@@ -202,7 +180,7 @@ export default function ExplainPanel() {
             </Prose>
           </Step>
 
-          <Step n={4} title="Volatility: how bumpy the ride is">
+          <Step n={4 + offset} title="Volatility: how bumpy the ride is">
             <Prose>
               Volatility is not a simple average of the stocks' swings. When one stock falls while
               another rises, they cancel out, so a mix is usually calmer than its parts. The
@@ -232,7 +210,7 @@ export default function ExplainPanel() {
             </Prose>
           </Step>
 
-          <Step n={5} title="Sharpe ratio: reward for each unit of risk">
+          <Step n={5 + offset} title="Sharpe ratio: reward for each unit of risk">
             <Prose>
               We first take the return above what a risk-free deposit would pay (assumed{' '}
               <span className="font-mono text-primary">{pct(d.risk_free_rate)}</span> a year), then
@@ -248,7 +226,7 @@ export default function ExplainPanel() {
             </Prose>
           </Step>
 
-          <Step n={6} title="Max drawdown: the worst fall from a peak">
+          <Step n={6 + offset} title="Max drawdown: the worst fall from a peak">
             <Prose>
               Imagine you had held this exact mix over the whole period. On each day, compare its
               value with the highest value reached so far. The biggest drop below that high is the
@@ -273,7 +251,7 @@ export default function ExplainPanel() {
             </Prose>
           </Step>
 
-          <Step n={7} title="VaR and CVaR: how bad a bad day gets">
+          <Step n={7 + offset} title="VaR and CVaR: how bad a bad day gets">
             <Prose>
               Sort every day's portfolio change from worst to best. On the worst {tailPct}% of days
               (about 1 day in {oneInN}) the mix lost at least the Value at Risk (VaR). The
@@ -301,6 +279,8 @@ export default function ExplainPanel() {
           measured on, so the results look better than they would on unseen future data. Expected
           return and volatility are model estimates; drawdown, VaR and CVaR come from the day-by-day
           history.
+          {mlDetails &&
+            ' The model accuracy scores are the exception: they were measured only on months the model had not seen.'}
         </p>
       </details>
     </section>
