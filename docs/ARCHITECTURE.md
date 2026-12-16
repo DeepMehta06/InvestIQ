@@ -116,32 +116,48 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Historical log returns\nshape: (trading_days × n_assets)"]
+    A["Daily simple returns\nshape: (trading_days × n_assets)"]
 
-    subgraph FE_ENG["Feature Engineering (per asset)"]
-        F1["Past 5-day return"]
-        F2["Past 21-day return (1-month momentum)"]
-        F3["Rolling 21-day volatility"]
-        F4["20-day / 60-day moving average ratio"]
-        F5["Past 63-day return (3-month momentum)"]
+    subgraph FE_ENG["Feature engineering: one row per (date, stock), past data only"]
+        F1["ret_5d, ret_21d, ret_63d, ret_126d\ncompounded trailing returns"]
+        F2["vol_21d, vol_63d\nrolling daily standard deviation"]
+        F3["ma_ratio\n20-day / 60-day average price - 1"]
+        F4["drawdown\nprice / trailing 252-day high - 1"]
+        LBL["Label: compounded return over the next 21 trading days"]
     end
 
-    subgraph ENS["ML Ensemble"]
-        R["Ridge Regression\nalpha tuned via cross-validation"]
-        RF["Random Forest Regressor\nn_estimators=200, max_depth=5"]
-        AVG["Ensemble average\nμ_ML = 0.5 × Ridge + 0.5 × RF"]
+    subgraph VAL["Walk-forward validation (5 expanding folds, 21-day purge gap)"]
+        R["Ridge\nstandardised features, alpha from settings"]
+        RF["Random Forest\n200 trees, depth 5, 50 per leaf, 1/3 of features per split"]
+        W["Ensemble weights ∝ 1 / out-of-sample MSE"]
+        REP["Report card vs naive baseline\nr2, hit rate, rank IC"]
     end
 
-    C["Predicted returns vector\nμ_ML shape: (n_assets,)"]
-    D["Markowitz optimizer\n(same as Traditional, μ replaced by μ_ML)"]
-    E["ML-enhanced weights\nw_ML shape: (n_assets,)"]
+    C["Refit on all history, predict each stock's next 21 days\nannualise × 252/21"]
+    BL2["Blend: μ = (1 - b) × μ_shrinkage + b × μ_ML  (b = 0.5 default)"]
+    D["Markowitz optimizer, frontier and risk metrics\n(unchanged from the historical pipeline)"]
+    E["ML-enhanced weights + ml_details"]
 
     A --> FE_ENG
-    FE_ENG --> ENS
-    ENS --> C
-    C --> D
+    FE_ENG --> VAL
+    R --> W
+    RF --> W
+    W --> REP
+    VAL --> C
+    C --> BL2
+    BL2 --> D
     D --> E
 ```
+
+Key rules:
+
+- **No look-ahead.** Every feature at date t uses returns up to and including t. The label uses only returns after t. The final 21 dates have no label and are used only as the rows to predict from.
+- **One pooled model.** It trains on every (date, stock) row together, so it has far more examples than one model per stock.
+- **Purged walk-forward folds.** Dates are cut into `ml_cv_splits + 1` blocks. Fold k tests on block k and trains on dates at least one horizon before it, so no training label reaches into the test period.
+- **Fair baseline.** Scores compare against a naive predictor that always guesses the average month seen in training.
+- **Blend, not raw ML.** Markowitz amplifies errors in its expected-return input, so raw forecasts alone would concentrate the portfolio. The blend base is fixed to the `shrinkage` estimator (`ML_BLEND_BASE_ESTIMATOR`).
+- **Cache.** Trained forecasts are cached in memory per exact returns data and settings (`ML_CACHE_SIZE` entries), because training takes several seconds.
+- **Minimum history.** 756 trading days (about 3 years), because the 252-day high feature consumes the first year.
 
 ---
 
@@ -232,8 +248,9 @@ This is the agreed interface between Vedant's backend and Deep's frontend. Neith
 }
 ```
 
-`return_estimator` options (optional, default `"sample"`): `"sample"` | `"ewma"` | `"shrinkage"`
-`method` options: `"historical"` | `"ml"` | `"bl"`
+`return_estimator` options (optional, default `"sample"`): `"sample"` | `"ewma"` | `"shrinkage"`. Ignored by the `ml` method, which always blends with `"shrinkage"`.
+`ml_blend` (optional, `ml` method only): weight on the ML forecast from 0 to 1. Defaults to 0.5. Values outside 0 to 1 are rejected with a 422.
+`method` options: `"historical"` | `"ml"` | `"bl"` (`bl` returns a "not available yet" error until Phase 4)
 `objective` options: `"max_sharpe"` | `"min_variance"` | `"target_return"`
 
 For Black-Litterman, `bl_views` shape:
@@ -283,12 +300,56 @@ For Black-Litterman, `bl_views` shape:
     "objective": "max_sharpe",
     "return_estimator": "sample",
     "shrinkage_intensity": null,
+    "ml_details": null,
     "assets": ["AAPL", "MSFT", "NVDA", "JPM", "XOM", "KO"],
     "date_range": { "start": "2022-01-01", "end": "2026-01-01" }
   },
   "error": null
 }
 ```
+
+`ml_details` is `null` for the historical method. For `method: "ml"` it holds (values illustrative):
+
+```json
+{
+  "horizon_days": 21,
+  "as_of": "2025-12-31",
+  "annualisation_factor": 12.0,
+  "blend_weight": 0.5,
+  "base_estimator": "shrinkage",
+  "model_weights": { "ridge": 0.499, "random_forest": 0.501 },
+  "stocks": [
+    {
+      "ticker": "AAPL",
+      "features": { "ret_5d": 0.01, "ret_21d": 0.03, "...": 0.0 },
+      "ridge": 0.009,
+      "random_forest": 0.010,
+      "ensemble": 0.0094,
+      "ml_annual_return": 0.112,
+      "historical_annual_return": 0.198,
+      "blended_annual_return": 0.155
+    }
+  ],
+  "validation": {
+    "n_folds": 5,
+    "n_test_rows": 9350,
+    "test_start": "2017-06-27",
+    "test_end": "2024-11-29",
+    "scores": {
+      "ridge":         { "mse": 0.0054, "r2_vs_naive": -0.014, "hit_rate": 0.60, "rank_ic": -0.07 },
+      "random_forest": { "mse": 0.0054, "r2_vs_naive": -0.012, "hit_rate": 0.60, "rank_ic": -0.01 },
+      "ensemble":      { "mse": 0.0054, "r2_vs_naive": -0.007, "hit_rate": 0.61, "rank_ic": -0.04 },
+      "naive":         { "mse": 0.0054, "r2_vs_naive": 0.0,    "hit_rate": 0.61, "rank_ic": null }
+    }
+  },
+  "importances": {
+    "ridge":         { "ret_21d": 0.0, "...": 0.0 },
+    "random_forest": { "ret_21d": 0.0, "...": 0.0 }
+  }
+}
+```
+
+`r2_vs_naive` above zero means the model beat guessing the average month on unseen data; below zero means it did worse. `rank_ic` is `null` with fewer than three stocks. Ridge importances are signed standardised coefficients; forest importances sum to one.
 
 ### `GET /api/v1/health`
 
@@ -328,22 +389,29 @@ portfolio-optimizer/
 │   │   ├── config.py              # Settings, constants, env vars
 │   │   └── logger.py              # Logging setup
 │   ├── data/
-│   │   └── fetcher.py             # yfinance wrapper, caching
+│   │   ├── fetcher.py             # yfinance wrapper, caching
+│   │   └── search.py              # Ticker search
+│   ├── ml/
+│   │   ├── features.py            # Leak-free features and 21-day labels
+│   │   └── forecaster.py          # Ridge + Random Forest, walk-forward scoring
 │   ├── optimization/
 │   │   ├── estimators.py          # Expected returns + Ledoit-Wolf covariance
 │   │   ├── markowitz.py           # Traditional optimizer
 │   │   ├── pipeline.py            # Orchestrates a full optimize request
-│   │   ├── ml_optimizer.py        # ML return forecasting + optimizer
-│   │   ├── black_litterman.py     # BL model
+│   │   ├── ml_optimizer.py        # Blends ML forecasts into optimizer inputs, cache
+│   │   ├── black_litterman.py     # BL model (Phase 4)
 │   │   └── frontier.py            # Efficient Frontier generator
 │   ├── risk/
 │   │   └── metrics.py             # All risk metric calculations
 │   ├── evaluation/
-│   │   └── walk_forward.py        # Out-of-sample estimator comparison
+│   │   └── walk_forward.py        # Out-of-sample strategy comparison
 │   ├── tests/
 │   │   ├── test_markowitz.py
+│   │   ├── test_features.py
+│   │   ├── test_forecaster.py
 │   │   ├── test_ml_optimizer.py
-│   │   ├── test_black_litterman.py
+│   │   ├── test_walk_forward.py
+│   │   ├── test_black_litterman.py   # Phase 4
 │   │   ├── test_risk_metrics.py
 │   │   └── test_api.py
 │   └── main.py                    # FastAPI entry point
@@ -397,7 +465,11 @@ portfolio-optimizer/
 | Covariance estimation | Ledoit-Wolf shrinkage | More stable than sample covariance with < 5 years of data |
 | Expected-return estimation | Selectable: sample mean, EWMA, shrinkage | Plain means are noisy; alternatives are compared out-of-sample with the walk-forward script |
 | Return type | Simple (arithmetic) returns | Portfolio return is then exactly the weighted sum of asset returns |
-| ML models | Ridge Regression + Random Forest | Interpretable, low overfitting risk, fast to retrain |
+| ML models | Ridge Regression + Random Forest, one pooled model across stocks | Interpretable, low overfitting risk, fast to retrain; pooling gives far more training rows than one model per stock |
+| ML ensemble weights | Inverse out-of-sample MSE | Data-driven, and equal skill gives about 50/50 without a special case |
+| ML forecast use | Blended 50/50 with the shrinkage estimate, not used raw | Markowitz amplifies input error; raw forecasts concentrate the portfolio and can make max Sharpe infeasible |
+| ML validation | Expanding-window walk-forward with a one-horizon purge gap | Overlapping 21-day labels would otherwise leak between train and test |
+| ML honesty | Report card against a naive average-month baseline, shown to the user | Skill is not assumed; the UI reports when the models do not beat the baseline |
 | Frontend framework | React 18 | Component model suits the multi-panel dashboard |
 | Charting library | Recharts | React-native, composable, hover interactions built-in |
 | Frontend state | Zustand | Lightweight, no boilerplate, sufficient for this scale |
