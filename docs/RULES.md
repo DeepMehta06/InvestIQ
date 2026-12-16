@@ -18,10 +18,9 @@ These rules govern all contributions to the Portfolio Optimization Engine. Read 
 
 ## Branch Strategy
 
-- `main` — production-ready, always green CI
-- `dev` — integration branch, must compile and lint clean
-- Feature branches: `feat/<phase>/<description>` (e.g. `feat/phase1/config-panel`)
-- Bug fix branches: `fix/<description>`
+- There is a single branch, `main`. Commit directly to it; do not create feature or fix branches.
+- Keep `main` green: every commit must pass the quality gates below.
+- Split work into small commits by section (for example types, components, docs), each with a clear message.
 
 ---
 
@@ -56,13 +55,14 @@ docs(phase1): update checklist status
 ## API Contract
 
 The TypeScript interfaces in `frontend/src/types/index.ts` are the **single source of truth** for the API shape.  
-**Do not change them without coordinating with both Deep (frontend) and Vedant (backend).**
+**Change the TypeScript types, the Pydantic models in `backend/api/models.py` and `docs/ARCHITECTURE.md` section 8 together, in the same commit.** Add new fields as optional so existing behaviour is unchanged.
 
 ---
 
 ## Code Quality Gates
 
-Before merging any PR:
+Before every commit to `main`:
+- `black backend/ --check` and `isort backend/ --check-only` — clean
 - `npm run type-check` — zero errors
 - `npm run lint` — zero errors (max-warnings 0)
 - `npm run build` — clean production build
@@ -73,9 +73,9 @@ Before merging any PR:
 ## Phase Discipline
 
 - No Phase N+1 code until Phase N checklists are fully checked
-- No optimization logic in Phase 1
-- No chart rendering in Phase 1 (stub with placeholder div)
-- Phases 2–4 are Vedant's domain; Deep must not modify backend core logic
+- Update the README, `docs/ARCHITECTURE.md` and the phase file in the same step as the code, never later
+- Report model and strategy results honestly: never state a benchmark or result that was not measured, and say plainly when a method does not beat its baseline
+- Backend logic changes come with tests
 
 ---
 

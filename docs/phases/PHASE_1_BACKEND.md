@@ -1,17 +1,16 @@
 # Portfolio Optimization Engine — Phase 1 Backend Briefing
-## Everything Vedant must complete before Phase 2 begins
+## Everything the backend must complete before Phase 2 begins
 
-> **Owner:** Vedant (Backend — data, optimization, risk, ML)
-> **Reviewed by:** Deep
-> **Last updated:** Phase 1
+> **Scope:** Backend — data, optimization, risk, ML
+> **Status:** Complete (kept as the record of what Phase 1 required; the stub described here was replaced in Phase 2)
 >
-> Read `docs/RULES.md` and `docs/ARCHITECTURE.md` before writing a single line. The API contract in ARCHITECTURE.md §8 is agreed — do not change response shapes without telling Deep first.
+> Read `docs/RULES.md` and `docs/ARCHITECTURE.md` before writing a single line. The API contract in ARCHITECTURE.md §8 is the source of truth — change response shapes only together with the frontend types and the docs.
 
 ---
 
 ## Your Phase 1 goal in one sentence
 
-By the end of Phase 1, Deep's frontend must be able to call `GET /api/v1/health` and receive a valid JSON response, and call `POST /api/v1/optimize` with a real asset list and date range and receive back a correctly shaped response — even if the optimization is a stub returning dummy weights.
+By the end of Phase 1, the frontend must be able to call `GET /api/v1/health` and receive a valid JSON response, and call `POST /api/v1/optimize` with a real asset list and date range and receive back a correctly shaped response — even if the optimization is a stub returning dummy weights.
 
 The real Markowitz math, ML models, and Black-Litterman are Phase 2, 3, and 4. Phase 1 is the skeleton. The skeleton must be solid.
 
@@ -261,7 +260,7 @@ def test_log_returns_values():
 
 ## Step 4 — Stub optimization module
 
-The real Markowitz solver is Phase 2. In Phase 1, implement a stub that returns valid-shaped dummy weights so the API contract is honoured and Deep's frontend can be tested end-to-end.
+The real Markowitz solver is Phase 2. In Phase 1, implement a stub that returns valid-shaped dummy weights so the API contract is honoured and the frontend can be tested end-to-end.
 
 ### `backend/optimization/stub.py`
 
@@ -632,7 +631,7 @@ def anyio_backend():
 
 ## Step 9 — Phase runner script (backend section)
 
-Create `scripts/run_phase_1.py` — coordinate with Deep on this file since both of you have steps in it.
+Create `scripts/run_phase_1.py`. It holds both the backend and the frontend steps.
 
 Your steps (add these to the shared script):
 
@@ -647,10 +646,10 @@ run_step("pytest_backend","pytest backend/tests/ -v --cov=backend --cov-report=t
 
 ## Step 10 — README updates
 
-Update the README (coordinate with Deep):
+Update the README:
 
 1. Confirm the backend setup commands work on a clean Python environment
-2. Add the manual test curl commands so the frontend team can verify independently:
+2. Add the manual test curl commands so the backend can be verified independently of the frontend:
 
 ```bash
 # Health check
@@ -677,7 +676,7 @@ curl -X POST http://localhost:8000/api/v1/optimize \
 
 ## What Phase 2 expects from you
 
-At the end of Phase 1, Deep's frontend will:
+At the end of Phase 1, the frontend will:
 - Call `/api/v1/health` on load and display backend status
 - Call `/api/v1/optimize` with real assets and dates on Optimize button click
 - Expect the exact response shape from ARCHITECTURE.md §8

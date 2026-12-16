@@ -371,6 +371,21 @@ For Black-Litterman, `bl_views` shape:
 }
 ```
 
+### `GET /api/v1/search?q=<text>`
+
+Finds stocks and ETFs on Yahoo Finance by company name or ticker (1 to 50 characters). Indian listings end in `.NS` (NSE) or `.BO` (BSE).
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": [
+    { "symbol": "TCS.NS", "name": "Tata Consultancy Services Limited", "exchange": "NSE", "type": "EQUITY" }
+  ],
+  "error": null
+}
+```
+
 ### Error response shape (all endpoints)
 
 ```json

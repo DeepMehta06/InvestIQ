@@ -1,6 +1,6 @@
 # Phase 2 - Core Optimization
 
-Replaces the Phase 1 stub with the real `historical` pipeline. ML and Black-Litterman requests return an explicit "not available yet" error until Phases 3 and 4.
+Replaces the Phase 1 stub with the real `historical` pipeline. At the time, ML and Black-Litterman requests returned an explicit "not available yet" error. ML was added in Phase 3 (`PHASE_3.md`); Black-Litterman is still pending (Phase 4).
 
 ## What was built
 
@@ -23,7 +23,7 @@ Replaces the Phase 1 stub with the real `historical` pipeline. ML and Black-Litt
 
 ## Contract additions (non-breaking)
 
-Request: optional `return_estimator`. Response: `min_variance_point`, `max_sharpe_point`, `return_estimator`, `shrinkage_intensity`. Types updated in `frontend/src/types/index.ts`. No UI control for the estimator yet; it is planned with the Phase 5 frontend design pass.
+Request: optional `return_estimator`. Response: `min_variance_point`, `max_sharpe_point`, `return_estimator`, `shrinkage_intensity`. Types updated in `frontend/src/types/index.ts`. There is no UI control for the estimator yet; it is planned with the Phase 5 frontend design pass. The ML strategy fixes its historical component to `shrinkage` (see `PHASE_3.md`).
 
 ## Out-of-sample evaluation
 

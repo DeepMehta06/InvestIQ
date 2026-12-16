@@ -1,9 +1,10 @@
-# Portfolio Optimization Engine — Phase 1 (Deep's Work)
+# Portfolio Optimization Engine — Phase 1
 ## Project Initialization, Documentation & Frontend Foundation
 
-> **Owner:** Deep (Frontend + Project Infrastructure)
+> **Scope:** Frontend and project infrastructure
+> **Status:** Complete
 > **Phase goal:** Repository exists, all docs are committed, the frontend skeleton runs, TypeScript compiles clean, and the frontend can hit the backend's health endpoint. No optimization logic yet.
-> **Dependency:** API contract (ARCHITECTURE.md §8) must be reviewed and agreed with Vedant before Phase 1D.
+> **Dependency:** The API contract (ARCHITECTURE.md §8) must be settled before Phase 1D.
 
 ---
 
@@ -16,7 +17,7 @@ Every box must be checked before Phase 2 begins.
 - [x] `docs/ARCHITECTURE.md` committed (Mermaid diagrams only — no ASCII art)
 - [x] `docs/DESIGN.md` committed
 - [x] `docs/phases/PHASE_1.md` (this file) committed
-- [x] `docs/phases/PHASE_1_BACKEND.md` (Vedant's briefing) committed
+- [x] `docs/phases/PHASE_1_BACKEND.md` (backend briefing) committed
 - [x] `README.md` complete with setup for both backend and frontend
 - [x] All React components have JSDoc comments on their props interface
 
@@ -144,13 +145,13 @@ npm run dev
 | `VITE_API_URL` | `http://localhost:8000/api/v1` | Frontend API base URL |
 
 ### 7. Phase status table
-| Phase | Status | Owner |
-|---|---|---|
-| Phase 1 — Foundation | ✅ Complete | Deep + Vedant |
-| Phase 2 — Core Optimization | ✅ Complete (historical method) | Vedant |
-| Phase 3 — ML Enhancement | ✅ Complete (backend and frontend) | Vedant (backend), Deep (frontend) |
-| Phase 4 — Black-Litterman | ⬜ Not started | Vedant |
-| Phase 5 — Frontend Charts | ⬜ Not started | Deep |
+| Phase | Status |
+|---|---|
+| Phase 1 — Foundation | ✅ Complete |
+| Phase 2 — Core Optimization | ✅ Complete (historical method) |
+| Phase 3 — ML Enhancement | ✅ Complete (backend and frontend) |
+| Phase 4 — Black-Litterman | ⬜ Not started |
+| Phase 5 — Frontend Charts | ⬜ Not started |
 
 ### 8. API endpoints
 | Method | Endpoint | Description |
@@ -284,7 +285,7 @@ module.exports = {
 
 ## Phase 1D — TypeScript interfaces
 
-Create `src/types/index.ts`. This is the API contract made into types. Do not change these without telling Vedant.
+Create `src/types/index.ts`. This is the API contract made into types. Change these only together with the backend models and ARCHITECTURE.md §8.
 
 ```typescript
 // ─── Request types ─────────────────────────────────────────────
@@ -621,7 +622,7 @@ Build every component in skeleton form — correct structure, correct Tailwind c
 | `MetricCard` | `src/components/MetricsRow/MetricCard.tsx` | Single metric card |
 | `ResultsArea` | `src/components/ResultsArea/ResultsArea.tsx` | Empty state / loading / charts placeholder |
 
-Do not build `EfficientFrontierChart`, `AllocationChart`, or `ComparisonTable` in Phase 1. Those are Phase 5 and require Vedant's real data.
+Do not build `EfficientFrontierChart`, `AllocationChart`, or `ComparisonTable` in Phase 1. Those are Phase 5 and need the real optimization data from the backend.
 
 ### `AppShell.tsx`
 
@@ -918,5 +919,5 @@ Once both Phase 1 checklists are done (this doc + PHASE_1_BACKEND.md):
 - The frontend can call `/api/v1/health` and confirm the backend is alive
 - The full TypeScript contract is in place — any API shape mismatch will be a compile error
 - The Zustand store models the complete application state
-- Vedant can now work on Phase 2 (real optimization) without touching any frontend code
-- The `useOptimize` hook is wired — when Vedant's `/optimize` endpoint is ready, the frontend will work with zero changes
+- Phase 2 (real optimization) can be built without touching any frontend code
+- The `useOptimize` hook is wired — once the real `/optimize` endpoint is ready, the frontend works with no changes
