@@ -32,23 +32,14 @@ export function useTickerSearch(query: string) {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const response = await apiService.search(trimmed, controller.signal);
-        if (!response.success || !response.data) {
-          throw new Error(response.error ?? 'Search failed.');
-        }
-        setResults(response.data);
+        const data = await apiService.search(trimmed, controller.signal);
+        setResults(data);
         setError(null);
         setStatus('success');
       } catch (err) {
         if (controller.signal.aborted) return;
         setResults([]);
-        setError(
-          err instanceof TypeError
-            ? 'Cannot reach the backend. Start it and try again.'
-            : err instanceof Error
-              ? err.message
-              : 'Search failed.',
-        );
+        setError(err instanceof Error ? err.message : 'Search failed.');
         setStatus('error');
       }
     }, DEBOUNCE_MS);

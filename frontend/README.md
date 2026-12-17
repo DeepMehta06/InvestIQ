@@ -1,46 +1,47 @@
 # Frontend
 
-React 19 + TypeScript + Vite + Tailwind CSS 3 + Zustand. The UI for the Portfolio Optimization Engine: a configuration sidebar and a results area that shows the portfolio, its risk metrics, the ML forecast report card and a step-by-step explanation of every number (formulas rendered with KaTeX).
+React 19, TypeScript (strict), Vite, Tailwind CSS 3 with CSS-variable design tokens, React Router 7, Zustand, shadcn/ui primitives on Radix, Recharts, KaTeX, GSAP and Lenis. The visual system ("Security Engraving") is documented in `../docs/DESIGN.md`; the research behind it in `../docs/DESIGN_DIRECTION.md`.
 
 ## Run
 
 ```bash
 npm install
-cp .env.example .env      # VITE_API_URL=http://localhost:8000/api/v1
+cp .env.example .env      # VITE_API_URL=/api/v1
 npm run dev               # http://localhost:5173
 ```
 
-The backend must be running on the URL in `VITE_API_URL` (see the root `README.md`).
+The backend must be running (see the root `README.md`). Vite proxies `/api` to `INVESTIQ_API_ORIGIN` (default `http://127.0.0.1:8000`), so the session cookie is first-party.
 
 ## Scripts
 
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm run type-check` | TypeScript strict check, zero errors required |
+| `npm run type-check` | TypeScript check |
 | `npm run lint` | ESLint, zero warnings allowed |
-| `npm run build` | Type-check then production build |
+| `npm run build` | Type-check then production build (lazy routes, split chunks for charts, KaTeX, motion, Radix) |
 
 ## Structure
 
 ```
 src/
+  app/          AppLayout (collapsible sidebar, mobile drawer, top bar), CommandMenu (Ctrl/Cmd K), route guards, error boundary
+  auth/         AuthProvider: user from GET /auth/me, CSRF token kept in memory, session in an httpOnly cookie
+  theme/        Light (certificate paper) and dark (night proof) themes
+  pages/        public/ (Landing, Methodology, NotFound), auth/, app/
   components/
-    AppShell/, TopBar/
-    ConfigPanel/      asset search, strategy, objective, model blend
-    MetricsRow/       the six headline risk metrics
-    ResultsArea/      MLPanel, ExplainPanel, MLExplainSteps, explain/
-    common/           InfoTip (help popovers), Tex (KaTeX renderer)
-  hooks/              useOptimize, useTickerSearch
-  store/              usePortfolioStore (Zustand)
-  services/           apiService (the only place that calls the backend)
-  types/              API contract as TypeScript types
-  utils/              format (percent, date, number), ml (clue names, verdict rule)
-  styles/             global.css and design tokens
+    brand/      Seal (guilloche rosette generated from weights), Wordmark, Serial, Microprint
+    charts/     FrontierChart, AllocationBars, CorrelationHeatmap, TimeSeriesChart, ReturnHistogram, RiskContributionBars
+    results/    MetricsSummary, AllocationPanel, FrontierPanel, RiskPanel, FindingsList, SaveAnalysisDialog, ...
+    ResultsArea/ MLPanel, ExplainPanel, MLExplainSteps: worked LaTeX explanations
+    ui/         shadcn-derived primitives restyled to tokens
+  hooks/        useOptimize, useBacktest, useAnalyses, useTickerSearch, useLenis (public pages only)
+  store/        usePortfolioStore, useBacktestStore
+  services/     apiService: the only place that calls the backend
+  lib/          guilloche, findings (plain-language findings derived from results), exporters (CSV/JSON)
+  types/        API contract types, mirrored in ../docs/ARCHITECTURE.md section 8
 ```
 
 ## Conventions
 
-The rules in `docs/RULES.md` apply: no `any`, no inline styles (Tailwind only), no hardcoded API URLs, one default export per component, JSDoc on every prop, and `font-mono` on all numeric values. Visual tokens are in `docs/DESIGN.md` and `tailwind.config.js`.
-
-The types in `src/types/index.ts` mirror the backend contract in `docs/ARCHITECTURE.md` section 8; change them together with the backend models and that section.
+`../docs/RULES.md` applies. Every chart states whether its data is in sample, out of sample or a forecast. Profit and loss always carry a sign and an arrow, never colour alone. Motion respects `prefers-reduced-motion`.

@@ -108,11 +108,38 @@ export interface MLDetails {
   importances: { ridge: Record<string, number>; random_forest: Record<string, number> };
 }
 
+export interface RiskContribution {
+  ticker: string;
+  weight: number;
+  contribution: number; // share of annualised volatility, decimal
+  share: number; // contribution / portfolio volatility
+}
+
+export interface PortfolioAnalytics {
+  sample: 'in_sample';
+  tickers: string[];
+  correlation: (number | null)[][];
+  covariance: (number | null)[][];
+  risk_contributions: RiskContribution[];
+  series: {
+    dates: string[];
+    portfolio_wealth: (number | null)[];
+    portfolio_drawdown: (number | null)[];
+    portfolio_rolling_vol: (number | null)[];
+    equal_weight_wealth: (number | null)[];
+    equal_weight_drawdown: (number | null)[];
+    equal_weight_rolling_vol: (number | null)[];
+    rolling_window_days: number;
+  };
+  histogram: { edges: (number | null)[]; counts: number[]; var_95: number; cvar_95: number };
+}
+
 export interface OptimizeResponseData {
   weights: PortfolioWeights;
   metrics: RiskMetrics;
   frontier: FrontierPoint[];
   details: CalculationDetails;
+  analytics?: PortfolioAnalytics;
   ml_details: MLDetails | null;
   min_variance_point: FrontierPoint | null;
   max_sharpe_point: FrontierPoint | null;
@@ -153,6 +180,12 @@ export type SearchResponse = ApiResponse<SearchResult[]>;
 // ─── Frontend state types ────────────────────────────────────────────────────
 
 export interface PortfolioResult {
+  /** Exact request sent, kept so the run can be saved, re-run and reported. */
+  request: OptimizeRequest;
+  /** Full backend payload. */
+  data: OptimizeResponseData;
+  /** ISO timestamp of when the result arrived. */
+  receivedAt: string;
   method: OptimizationMethod;
   objective: OptimizationObjective;
   returnEstimator: ReturnEstimator;
@@ -165,6 +198,124 @@ export interface PortfolioResult {
 }
 
 export type LoadingState = 'idle' | 'loading' | 'success' | 'error';
+
+// ─── Backtesting ─────────────────────────────────────────────────────────────
+
+export type BacktestStrategy =
+  | 'sample'
+  | 'ewma'
+  | 'shrinkage'
+  | 'equal_weight'
+  | 'ml_blend'
+  | 'ml_raw';
+
+export interface BacktestRequest {
+  assets: string[];
+  start_date: string;
+  end_date: string;
+  objective: 'max_sharpe' | 'min_variance';
+  risk_free_rate: number;
+  train_days: number;
+  test_days: number;
+  include_ml: boolean;
+}
+
+export interface BacktestPeriod {
+  start: string;
+  end: string;
+  return: number;
+  turnover: number | null;
+  weights: PortfolioWeights;
+}
+
+export interface BacktestStrategyResult {
+  strategy: BacktestStrategy;
+  error?: string;
+  summary?: {
+    n_windows: number;
+    failed_windows: number;
+    annual_return: number;
+    annual_volatility: number;
+    sharpe: number;
+    max_drawdown: number;
+    avg_max_weight: number;
+    total_return: number;
+    avg_turnover: number | null;
+  };
+  series?: {
+    dates: string[];
+    wealth: (number | null)[];
+    drawdown: (number | null)[];
+    rolling_vol: (number | null)[];
+    rolling_sharpe: (number | null)[];
+  };
+  periods?: BacktestPeriod[];
+}
+
+export interface BacktestResponseData {
+  sample: 'out_of_sample';
+  objective: 'max_sharpe' | 'min_variance';
+  train_days: number;
+  test_days: number;
+  n_windows: number;
+  first_test_date: string;
+  last_test_date: string;
+  transaction_costs: null;
+  strategies: BacktestStrategyResult[];
+  assets: string[];
+  date_range: { start: string; end: string };
+}
+
+// ─── Accounts and persistence ───────────────────────────────────────────────
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  created_at: string;
+}
+
+export interface AuthPayload {
+  user: User;
+  csrf_token: string;
+}
+
+export type AnalysisKind = 'optimization' | 'backtest';
+
+export interface AnalysisSummary {
+  assets: string[];
+  start_date?: string;
+  end_date?: string;
+  objective?: string;
+  method?: OptimizationMethod;
+  return_estimator?: ReturnEstimator;
+  metrics?: Partial<Pick<RiskMetrics, 'expected_return' | 'volatility' | 'sharpe_ratio' | 'max_drawdown'>>;
+  weights?: PortfolioWeights;
+  sharpe?: Partial<Record<BacktestStrategy, number | null>>;
+}
+
+export interface AnalysisListing {
+  id: string;
+  kind: AnalysisKind;
+  name: string;
+  notes: string;
+  summary: AnalysisSummary;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AnalysisDetail extends AnalysisListing {
+  request: OptimizeRequest | BacktestRequest;
+  result: OptimizeResponseData | BacktestResponseData;
+}
+
+export interface HistoryItem {
+  id: number;
+  kind: AnalysisKind;
+  request: Record<string, unknown>;
+  summary: AnalysisSummary;
+  created_at: string;
+}
 
 // ─── Asset universe ───────────────────────────────────────────────────────────
 
@@ -192,10 +343,3 @@ export const ASSET_UNIVERSE: Asset[] = [
   { ticker: 'CVX', name: 'Chevron', sector: 'Energy' },
 ];
 
-export const SECTOR_COLORS: Record<Asset['sector'], string> = {
-  Technology: '#6366F1',
-  Finance: '#3B82F6',
-  Healthcare: '#10B981',
-  Consumer: '#F59E0B',
-  Energy: '#EF4444',
-};

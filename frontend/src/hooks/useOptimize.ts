@@ -1,69 +1,81 @@
-import { usePortfolioStore } from '../store/usePortfolioStore';
+import { useCallback, useRef } from 'react';
+import { toPortfolioResult, usePortfolioStore } from '../store/usePortfolioStore';
 import { apiService } from '../services/apiService';
 import type { OptimizeRequest } from '../types';
 
+/** Validation message for the current configuration, or null when it can run. */
+export function configProblem(state: {
+  selectedAssets: string[];
+  startDate: string;
+  endDate: string;
+  method: string;
+  objective: string;
+  targetReturn: number | null;
+}): string | null {
+  if (state.selectedAssets.length < 2) return 'Choose at least two assets.';
+  if (!state.startDate || !state.endDate) return 'Choose a start and an end date.';
+  const start = new Date(state.startDate).getTime();
+  const end = new Date(state.endDate).getTime();
+  if (!(end > start)) return 'The end date must be after the start date.';
+  if (end > Date.now()) return 'The end date cannot be in the future.';
+  const years = (end - start) / (365.25 * 86400000);
+  if (years < 1) return 'Use at least one year of history.';
+  if (state.method === 'ml' && years < 3) return 'The ML strategy needs at least three years of history.';
+  if (state.method === 'bl') return 'Black-Litterman is planned and not available yet.';
+  if (state.objective === 'target_return' && state.targetReturn === null)
+    return 'Enter a yearly target return.';
+  return null;
+}
+
+/** Runs an optimization with the current configuration and stores the result. */
 export function useOptimize() {
-  const {
-    selectedAssets,
-    startDate,
-    endDate,
-    method,
-    objective,
-    targetReturn,
-    blViews,
-    mlBlend,
-    setResult,
-    setActiveResult,
-    setLoadingState,
-    setErrorMessage,
-  } = usePortfolioStore();
+  const abortRef = useRef<AbortController | null>(null);
 
-  const runOptimization = async () => {
-    if (selectedAssets.length < 2) return;
+  const runOptimization = useCallback(async () => {
+    const s = usePortfolioStore.getState();
+    const problem = configProblem(s);
+    if (problem) {
+      s.setErrorMessage(problem);
+      s.setLoadingState('error');
+      return;
+    }
 
-    setLoadingState('loading');
-    setErrorMessage(null);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    s.setLoadingState('loading');
+    s.setErrorMessage(null);
 
     const payload: OptimizeRequest = {
-      assets: selectedAssets,
-      start_date: startDate,
-      end_date: endDate,
-      method,
-      objective,
-      risk_free_rate: 0.05,
-      target_return: objective === 'target_return' ? targetReturn : null,
-      bl_views: method === 'bl' ? blViews : null,
-      ...(method === 'ml' ? { ml_blend: mlBlend } : {}),
+      assets: s.selectedAssets,
+      start_date: s.startDate,
+      end_date: s.endDate,
+      method: s.method,
+      objective: s.objective,
+      risk_free_rate: s.riskFreeRate,
+      target_return: s.objective === 'target_return' ? s.targetReturn : null,
+      bl_views: null,
+      ...(s.method === 'historical' ? { return_estimator: s.returnEstimator } : {}),
+      ...(s.method === 'ml' ? { ml_blend: s.mlBlend } : {}),
     };
 
     try {
-      const response = await apiService.optimize(payload);
-
-      if (!response.success || !response.data) {
-        throw new Error(response.error ?? 'Unknown error from backend');
-      }
-
-      const result = {
-        method,
-        objective: response.data.objective,
-        returnEstimator: response.data.return_estimator,
-        shrinkageIntensity: response.data.shrinkage_intensity,
-        weights: response.data.weights,
-        metrics: response.data.metrics,
-        frontier: response.data.frontier,
-        details: response.data.details,
-        mlDetails: response.data.ml_details,
-      };
-
-      setResult(method, result);
-      setActiveResult(result);
-      setLoadingState('success');
+      const data = await apiService.optimize(payload, controller.signal);
+      usePortfolioStore.getState().setResult(toPortfolioResult(payload, data));
+      usePortfolioStore.getState().setLoadingState('success');
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Request failed';
-      setErrorMessage(message);
-      setLoadingState('error');
+      if (controller.signal.aborted) return;
+      usePortfolioStore.getState().setErrorMessage(err instanceof Error ? err.message : 'Request failed.');
+      usePortfolioStore.getState().setLoadingState('error');
     }
-  };
+  }, []);
 
-  return { runOptimization };
+  const cancel = useCallback(() => {
+    abortRef.current?.abort();
+    usePortfolioStore.getState().setLoadingState(
+      usePortfolioStore.getState().activeResult ? 'success' : 'idle',
+    );
+  }, []);
+
+  return { runOptimization, cancel };
 }

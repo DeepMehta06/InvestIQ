@@ -1,25 +1,247 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap');
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource-variable/public-sans/index.css';
+@import '@fontsource-variable/azeret-mono/index.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html,
-  body,
-  #root {
-    height: 100%;
+  :root {
+    --paper: 237 240 234;
+    --plate: 255 255 255;
+    --sunk: 227 232 225;
+    --ink: 23 48 42;
+    --ink-2: 83 101 94;
+    --ink-3: 90 105 99;
+    --rule: 205 214 207;
+    --rule-strong: 169 183 175;
+    --intaglio: 30 58 51;
+    --on-intaglio: 237 240 234;
+    --engraving: 91 127 115;
+    --bronze: 138 94 51;
+    --gain: 46 107 79;
+    --loss: 162 70 58;
+    --tint: 221 231 224;
+    --gain-tint: 222 236 227;
+    --loss-tint: 245 225 221;
+    --focus: 47 107 87;
+    --shadow: 23 48 42;
+    --series-1: 30 58 51;
+    --series-2: 79 106 134;
+    --series-3: 154 107 63;
+    --series-4: 162 70 58;
+    --series-5: 124 132 85;
+    --series-6: 111 88 115;
+    --series-7: 47 124 124;
+    --series-8: 110 148 132;
+    color-scheme: light;
   }
+
+  [data-theme='dark'] {
+    --paper: 16 25 23;
+    --plate: 22 34 31;
+    --sunk: 12 20 18;
+    --ink: 228 235 230;
+    --ink-2: 157 176 168;
+    --ink-3: 138 156 149;
+    --rule: 42 58 53;
+    --rule-strong: 64 84 77;
+    --intaglio: 169 211 190;
+    --on-intaglio: 16 25 23;
+    --engraving: 127 165 151;
+    --bronze: 211 163 108;
+    --gain: 124 196 158;
+    --loss: 226 139 123;
+    --tint: 30 48 43;
+    --gain-tint: 24 48 38;
+    --loss-tint: 56 30 27;
+    --focus: 169 211 190;
+    --shadow: 0 0 0;
+    --series-1: 169 211 190;
+    --series-2: 140 170 204;
+    --series-3: 211 163 108;
+    --series-4: 226 139 123;
+    --series-5: 182 190 130;
+    --series-6: 186 160 192;
+    --series-7: 112 196 196;
+    --series-8: 127 165 151;
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
   body {
-    background-color: #0a0e1a;
-    color: #e2e8f0;
-    font-family: 'IBM Plex Sans', sans-serif;
+    @apply bg-paper text-ink font-sans;
+    font-feature-settings: 'kern', 'liga';
+    min-height: 100dvh;
   }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  /* A grid without explicit columns otherwise sizes to its widest child (a formula, a table) and pushes the page sideways. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   ::selection {
-    background-color: #0f2044;
-    color: #e2e8f0;
+    background: rgb(var(--intaglio));
+    color: rgb(var(--on-intaglio));
   }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+
   * {
     scrollbar-width: thin;
-    scrollbar-color: #1e2d45 transparent;
+    scrollbar-color: rgb(var(--rule-strong)) transparent;
+  }
+
+  input,
+  textarea {
+    caret-color: rgb(var(--intaglio));
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  .font-mono,
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum', 'lnum';
+  }
+
+  .font-display {
+    font-optical-sizing: auto;
+  }
+
+  .katex {
+    font-size: 1.04em;
+  }
+
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0 4px;
+    margin: 0;
+    scrollbar-width: thin;
+  }
+
+  @media (max-width: 639px) {
+    .katex-display > .katex {
+      font-size: 0.9em;
+    }
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  [data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
+
+@layer components {
+  .plate {
+    @apply rounded-lg border border-rule bg-plate;
+  }
+
+  .microprint {
+    @apply block select-none overflow-hidden text-engraving;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--sunk)) 0%,
+      rgb(var(--rule) / 0.6) 50%,
+      rgb(var(--sunk)) 100%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded;
+  }
+
+  .field {
+    @apply w-full rounded-md border border-rule bg-plate px-3 py-2 text-body text-ink placeholder:text-ink-3
+      transition-colors duration-150 hover:border-rule-strong focus:border-intaglio focus:outline-none
+      focus-visible:outline-2 focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+.seal-animate path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: seal-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+@keyframes seal-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-animate path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  main#main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .report {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .break-inside-avoid-page {
+    break-inside: avoid-page;
   }
 }

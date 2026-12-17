@@ -44,7 +44,7 @@ export default function InfoTip({
           if (event.key === 'Escape') setOpen(false);
         }}
         className="text-secondary hover:text-primary focus-visible:text-primary rounded-full
-          focus:outline-none focus-visible:ring-1 focus-visible:ring-accent transition-colors duration-150 cursor-help"
+          focus:outline-none transition-colors duration-150 cursor-help"
       >
         <CircleHelp size={14} />
       </button>
@@ -53,7 +53,7 @@ export default function InfoTip({
           id={tipId}
           role="tooltip"
           className={`absolute top-full mt-1.5 z-30 rounded-lg border border-border
-            bg-surface-raised p-3 text-small font-normal normal-case tracking-normal text-secondary
+            bg-plate p-3 text-small font-normal normal-case tracking-normal text-secondary shadow-lift
             leading-relaxed text-left ${
               fullWidth
                 ? 'left-0 right-0'

@@ -1,8 +1,8 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { Check, Loader2, Search } from 'lucide-react';
-import { usePortfolioStore } from '../../store/usePortfolioStore';
-import { useTickerSearch } from '../../hooks/useTickerSearch';
-import type { SearchResult } from '../../types';
+import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { useTickerSearch } from '@/hooks/useTickerSearch';
+import type { SearchResult } from '@/types';
 
 const TICKER_PATTERN = /^[A-Za-z0-9.^&-]{1,20}$/;
 
@@ -91,7 +91,7 @@ export default function TickerSearch() {
           autoComplete="off"
           spellCheck={false}
           value={query}
-          placeholder="Search any stock, e.g. Reliance or TCS.NS"
+          placeholder="Search any stock or ETF, e.g. Reliance"
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
@@ -100,9 +100,7 @@ export default function TickerSearch() {
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          className="w-full bg-surface border border-border rounded-md pl-8 pr-8 py-1.5 text-small text-primary
-            placeholder:text-secondary focus:outline-none focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent
-            transition-colors duration-150"
+          className="field h-9 pl-8 pr-8"
         />
         {status === 'loading' && (
           <Loader2
@@ -118,7 +116,7 @@ export default function TickerSearch() {
           role="listbox"
           aria-label="Matching stocks and ETFs"
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto bg-surface-raised border border-border rounded-md py-1"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-rule bg-plate py-1 shadow-lift"
         >
           {status === 'loading' && options.length === 0 && (
             <li className="px-3 py-2 text-small text-secondary">Searching…</li>
@@ -136,7 +134,7 @@ export default function TickerSearch() {
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(option)}
                 className={`flex items-center gap-3 px-3 py-2 cursor-pointer ${
-                  index === activeIndex ? 'bg-accent-dim' : ''
+                  index === activeIndex ? 'bg-tint' : ''
                 }`}
               >
                 <div className="min-w-0 flex-1">
