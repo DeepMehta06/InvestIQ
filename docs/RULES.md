@@ -7,12 +7,14 @@ These rules govern all contributions to the Portfolio Optimization Engine. Read 
 ## General
 
 1. **No `any` type** in TypeScript — ever. Use `unknown` and narrow properly.
-2. **No inline styles** — Tailwind classes only in TSX files.
+2. **No inline styles** — Tailwind classes only in TSX files. The one exception is data-driven geometry (a bar width, a heatmap cell's alpha, a CSS variable such as `--i` for staggered seal strokes), which cannot be a static class.
 3. **No hardcoded API URLs** — all via `import.meta.env.VITE_API_URL`.
 4. **No ASCII art diagrams** — all architecture diagrams must be Mermaid in Markdown.
-5. **All numeric values** in the UI must use the `font-mono` Tailwind class.
-6. **All components** export exactly one default export.
+5. **All numeric values** in the UI must use the `font-mono` Tailwind class. In this design system `font-mono` renders Public Sans with tabular lining figures; serial numbers and tickers use `font-serial` (Azeret Mono).
+6. **All components** export exactly one default export. Exceptions: shadcn-derived primitives in `components/ui/` (named exports, as upstream), and small companions of a component (for example `FrontierLegend` beside `FrontierChart`).
 7. **All React component prop interfaces** must have JSDoc comments on every property.
+8. **Colours come from tokens.** Use the Tailwind colour names backed by CSS variables in `src/styles/global.css`; never hard-code hex values in components. Charts read the same tokens through `useChartTheme`.
+9. **Motion.** GSAP (with `@gsap/react`) for orchestrated motion, Lenis only on public marketing pages, never in `/app`. Everything respects `prefers-reduced-motion`.
 
 ---
 
@@ -81,20 +83,20 @@ Before every commit to `main`:
 
 ## Component Libraries — Approved Sources
 
-You are **not** required to hand-build every UI primitive. The following are explicitly approved:
+Decided by the project owner on 2026-12-17 (this replaces the earlier ban on UI kits):
 
 | Library | How to use | Allowed for |
 |---|---|---|
-| **Lucide React** (`lucide-react`) | `npm install lucide-react` | **All icons** — mandatory, no emoji/SVG strings |
-| **ReactBits** | Copy patterns into components | Animated cards, glass morphism, motion effects |
-| **UIverse** | Copy CSS/markup, adapt to Tailwind | Toggles, checkboxes, loaders, button styles |
+| **shadcn/ui** (Radix primitives via `radix-ui`) | Copy components from the shadcn registry into `src/components/ui/` and restyle them to InvestIQ tokens | Dialog, sheet, dropdown, tooltip, select, slider, switch, tabs, command palette |
+| **Lucide React** (`lucide-react`) | Named imports | **All icons** — no emoji or unicode glyphs as icons |
+| **React Bits** | Vendor the source under `src/components/vendor/react-bits/` with its licence file | Selected interaction patterns (currently `Magnet`). The npm package named `react-bits` is unrelated; do not install it |
+| **Recharts** | Through the shared chart theme | All charts |
+| **KaTeX** | Through `components/common/Tex` | All formulas |
 
 ### Constraints
 
-1. Icons **must** come from `lucide-react` — never raw SVG or emoji for UI chrome.
-2. **No full UI kits** (Shadcn, MUI, Ant Design, Chakra) — they override our design system.
-3. UIverse CSS may be adapted but must use Tailwind tokens — no hardcoded hex values.
-4. If `framer-motion` is added for ReactBits animations, animation durations must be ≤ 300 ms.
-5. All pasted external patterns must still pass TypeScript strict, eslint, and no-`any` rules.
-6. Credit non-trivial copy-paste with a comment: `// adapted from UIverse — glow-card`
-
+1. Every external component is restyled to InvestIQ tokens; no stock shadcn colours or radii remain.
+2. Do not mix in other kits (MUI, Ant Design, Chakra, FlyonUI).
+3. All pasted external code must pass TypeScript strict, ESLint and the no-`any` rule.
+4. Credit non-trivial copied patterns in a header comment and keep the upstream licence beside vendored code.
+5. 3D assets must be professionally made and licensed for the use; record the source and licence in `docs/DESIGN.md`.

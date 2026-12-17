@@ -1,0 +1,737 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T11:21:02.007Z",
+  "title": "Design System: InvestIQ",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Certificate Paper",
+        "canonical": "oklch(95.1% 0.009 128.6)",
+        "darkValue": "#101917",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 128.6)",
+          "oklch(26.0% 0.005 128.6)",
+          "oklch(38.0% 0.009 128.6)",
+          "oklch(50.0% 0.009 128.6)",
+          "oklch(62.0% 0.009 128.6)",
+          "oklch(74.0% 0.009 128.6)",
+          "oklch(85.0% 0.009 128.6)",
+          "oklch(95.0% 0.005 128.6)"
+        ],
+        "cssVar": "--paper"
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "White Plate",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "darkValue": "#16221F",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.0% 0.000 89.9)",
+          "oklch(38.0% 0.000 89.9)",
+          "oklch(50.0% 0.000 89.9)",
+          "oklch(62.0% 0.000 89.9)",
+          "oklch(74.0% 0.000 89.9)",
+          "oklch(85.0% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ],
+        "cssVar": "--plate"
+      },
+      "sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Paper",
+        "canonical": "oklch(92.5% 0.011 136.6)",
+        "darkValue": "#0C1412",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 136.6)",
+          "oklch(26.0% 0.006 136.6)",
+          "oklch(38.0% 0.011 136.6)",
+          "oklch(50.0% 0.011 136.6)",
+          "oklch(62.0% 0.011 136.6)",
+          "oklch(74.0% 0.011 136.6)",
+          "oklch(85.0% 0.011 136.6)",
+          "oklch(95.0% 0.006 136.6)"
+        ],
+        "cssVar": "--sunk"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Bottle Ink",
+        "canonical": "oklch(28.7% 0.033 176.5)",
+        "darkValue": "#E4EBE6",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 176.5)",
+          "oklch(26.0% 0.020 176.5)",
+          "oklch(38.0% 0.033 176.5)",
+          "oklch(50.0% 0.033 176.5)",
+          "oklch(62.0% 0.033 176.5)",
+          "oklch(74.0% 0.033 176.5)",
+          "oklch(85.0% 0.033 176.5)",
+          "oklch(95.0% 0.020 176.5)"
+        ],
+        "cssVar": "--ink"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "oklch(49.0% 0.025 169.7)",
+        "darkValue": "#9DB0A8",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 169.7)",
+          "oklch(26.0% 0.015 169.7)",
+          "oklch(38.0% 0.025 169.7)",
+          "oklch(50.0% 0.025 169.7)",
+          "oklch(62.0% 0.025 169.7)",
+          "oklch(74.0% 0.025 169.7)",
+          "oklch(85.0% 0.025 169.7)",
+          "oklch(95.0% 0.015 169.7)"
+        ],
+        "cssVar": "--ink-2"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "oklch(50.6% 0.020 169.4)",
+        "darkValue": "#8A9C95",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 169.4)",
+          "oklch(26.0% 0.012 169.4)",
+          "oklch(38.0% 0.020 169.4)",
+          "oklch(50.0% 0.020 169.4)",
+          "oklch(62.0% 0.020 169.4)",
+          "oklch(74.0% 0.020 169.4)",
+          "oklch(85.0% 0.020 169.4)",
+          "oklch(95.0% 0.012 169.4)"
+        ],
+        "cssVar": "--ink-3"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "oklch(86.7% 0.014 152.6)",
+        "darkValue": "#2A3A35",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 152.6)",
+          "oklch(26.0% 0.008 152.6)",
+          "oklch(38.0% 0.014 152.6)",
+          "oklch(50.0% 0.014 152.6)",
+          "oklch(62.0% 0.014 152.6)",
+          "oklch(74.0% 0.014 152.6)",
+          "oklch(85.0% 0.014 152.6)",
+          "oklch(95.0% 0.008 152.6)"
+        ],
+        "cssVar": "--rule"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "oklch(76.6% 0.019 161.0)",
+        "darkValue": "#40544D",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 161.0)",
+          "oklch(26.0% 0.012 161.0)",
+          "oklch(38.0% 0.019 161.0)",
+          "oklch(50.0% 0.019 161.0)",
+          "oklch(62.0% 0.019 161.0)",
+          "oklch(74.0% 0.019 161.0)",
+          "oklch(85.0% 0.019 161.0)",
+          "oklch(95.0% 0.012 161.0)"
+        ],
+        "cssVar": "--rule-strong"
+      },
+      "intaglio": {
+        "role": "primary",
+        "displayName": "Bottle-Green Intaglio",
+        "canonical": "oklch(32.4% 0.037 176.0)",
+        "darkValue": "#A9D3BE",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 176.0)",
+          "oklch(26.0% 0.022 176.0)",
+          "oklch(38.0% 0.037 176.0)",
+          "oklch(50.0% 0.037 176.0)",
+          "oklch(62.0% 0.037 176.0)",
+          "oklch(74.0% 0.037 176.0)",
+          "oklch(85.0% 0.037 176.0)",
+          "oklch(95.0% 0.022 176.0)"
+        ],
+        "cssVar": "--intaglio"
+      },
+      "on-intaglio": {
+        "role": "primary",
+        "displayName": "Paper on Intaglio",
+        "canonical": "oklch(95.1% 0.009 128.6)",
+        "darkValue": "#101917",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 128.6)",
+          "oklch(26.0% 0.005 128.6)",
+          "oklch(38.0% 0.009 128.6)",
+          "oklch(50.0% 0.009 128.6)",
+          "oklch(62.0% 0.009 128.6)",
+          "oklch(74.0% 0.009 128.6)",
+          "oklch(85.0% 0.009 128.6)",
+          "oklch(95.0% 0.005 128.6)"
+        ],
+        "cssVar": "--on-intaglio"
+      },
+      "engraving": {
+        "role": "secondary",
+        "displayName": "Sage Engraving",
+        "canonical": "oklch(56.6% 0.045 172.0)",
+        "darkValue": "#7FA597",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 172.0)",
+          "oklch(26.0% 0.027 172.0)",
+          "oklch(38.0% 0.045 172.0)",
+          "oklch(50.0% 0.045 172.0)",
+          "oklch(62.0% 0.045 172.0)",
+          "oklch(74.0% 0.045 172.0)",
+          "oklch(85.0% 0.045 172.0)",
+          "oklch(95.0% 0.027 172.0)"
+        ],
+        "cssVar": "--engraving"
+      },
+      "bronze": {
+        "role": "tertiary",
+        "displayName": "Banknote Bronze",
+        "canonical": "oklch(52.0% 0.082 63.6)",
+        "darkValue": "#D3A36C",
+        "tonalRamp": [
+          "oklch(15.0% 0.049 63.6)",
+          "oklch(26.0% 0.049 63.6)",
+          "oklch(38.0% 0.082 63.6)",
+          "oklch(50.0% 0.082 63.6)",
+          "oklch(62.0% 0.082 63.6)",
+          "oklch(74.0% 0.082 63.6)",
+          "oklch(85.0% 0.082 63.6)",
+          "oklch(95.0% 0.049 63.6)"
+        ],
+        "cssVar": "--bronze"
+      },
+      "gain": {
+        "role": "semantic",
+        "displayName": "Gain",
+        "canonical": "oklch(47.9% 0.079 161.4)",
+        "darkValue": "#7CC49E",
+        "tonalRamp": [
+          "oklch(15.0% 0.047 161.4)",
+          "oklch(26.0% 0.047 161.4)",
+          "oklch(38.0% 0.079 161.4)",
+          "oklch(50.0% 0.079 161.4)",
+          "oklch(62.0% 0.079 161.4)",
+          "oklch(74.0% 0.079 161.4)",
+          "oklch(85.0% 0.079 161.4)",
+          "oklch(95.0% 0.047 161.4)"
+        ],
+        "cssVar": "--gain"
+      },
+      "loss": {
+        "role": "semantic",
+        "displayName": "Loss",
+        "canonical": "oklch(51.2% 0.125 29.6)",
+        "darkValue": "#E28B7B",
+        "tonalRamp": [
+          "oklch(15.0% 0.075 29.6)",
+          "oklch(26.0% 0.075 29.6)",
+          "oklch(38.0% 0.125 29.6)",
+          "oklch(50.0% 0.125 29.6)",
+          "oklch(62.0% 0.125 29.6)",
+          "oklch(74.0% 0.125 29.6)",
+          "oklch(85.0% 0.125 29.6)",
+          "oklch(95.0% 0.075 29.6)"
+        ],
+        "cssVar": "--loss"
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "Intaglio Tint",
+        "canonical": "oklch(91.8% 0.014 155.6)",
+        "darkValue": "#1E302B",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 155.6)",
+          "oklch(26.0% 0.009 155.6)",
+          "oklch(38.0% 0.014 155.6)",
+          "oklch(50.0% 0.014 155.6)",
+          "oklch(62.0% 0.014 155.6)",
+          "oklch(74.0% 0.014 155.6)",
+          "oklch(85.0% 0.014 155.6)",
+          "oklch(95.0% 0.009 155.6)"
+        ],
+        "cssVar": "--tint"
+      },
+      "gain-tint": {
+        "role": "semantic",
+        "displayName": "Gain Tint",
+        "canonical": "oklch(93.0% 0.019 157.9)",
+        "darkValue": "#183026",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 157.9)",
+          "oklch(26.0% 0.011 157.9)",
+          "oklch(38.0% 0.019 157.9)",
+          "oklch(50.0% 0.019 157.9)",
+          "oklch(62.0% 0.019 157.9)",
+          "oklch(74.0% 0.019 157.9)",
+          "oklch(85.0% 0.019 157.9)",
+          "oklch(95.0% 0.011 157.9)"
+        ],
+        "cssVar": "--gain-tint"
+      },
+      "loss-tint": {
+        "role": "semantic",
+        "displayName": "Loss Tint",
+        "canonical": "oklch(92.5% 0.023 31.1)",
+        "darkValue": "#381E1B",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 31.1)",
+          "oklch(26.0% 0.014 31.1)",
+          "oklch(38.0% 0.023 31.1)",
+          "oklch(50.0% 0.023 31.1)",
+          "oklch(62.0% 0.023 31.1)",
+          "oklch(74.0% 0.023 31.1)",
+          "oklch(85.0% 0.023 31.1)",
+          "oklch(95.0% 0.014 31.1)"
+        ],
+        "cssVar": "--loss-tint"
+      },
+      "focus": {
+        "role": "semantic",
+        "displayName": "Focus Green",
+        "canonical": "oklch(48.2% 0.071 168.9)",
+        "darkValue": "#A9D3BE",
+        "tonalRamp": [
+          "oklch(15.0% 0.043 168.9)",
+          "oklch(26.0% 0.043 168.9)",
+          "oklch(38.0% 0.071 168.9)",
+          "oklch(50.0% 0.071 168.9)",
+          "oklch(62.0% 0.071 168.9)",
+          "oklch(74.0% 0.071 168.9)",
+          "oklch(85.0% 0.071 168.9)",
+          "oklch(95.0% 0.043 168.9)"
+        ],
+        "cssVar": "--focus"
+      },
+      "series-1": {
+        "role": "data",
+        "displayName": "Chart Series 1",
+        "canonical": "oklch(32.4% 0.037 176.0)",
+        "darkValue": "#A9D3BE",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 176.0)",
+          "oklch(26.0% 0.022 176.0)",
+          "oklch(38.0% 0.037 176.0)",
+          "oklch(50.0% 0.037 176.0)",
+          "oklch(62.0% 0.037 176.0)",
+          "oklch(74.0% 0.037 176.0)",
+          "oklch(85.0% 0.037 176.0)",
+          "oklch(95.0% 0.022 176.0)"
+        ],
+        "cssVar": "--series-1"
+      },
+      "series-2": {
+        "role": "data",
+        "displayName": "Chart Series 2",
+        "canonical": "oklch(51.4% 0.055 249.8)",
+        "darkValue": "#8CAACC",
+        "tonalRamp": [
+          "oklch(15.0% 0.033 249.8)",
+          "oklch(26.0% 0.033 249.8)",
+          "oklch(38.0% 0.055 249.8)",
+          "oklch(50.0% 0.055 249.8)",
+          "oklch(62.0% 0.055 249.8)",
+          "oklch(74.0% 0.055 249.8)",
+          "oklch(85.0% 0.055 249.8)",
+          "oklch(95.0% 0.033 249.8)"
+        ],
+        "cssVar": "--series-2"
+      },
+      "series-3": {
+        "role": "data",
+        "displayName": "Chart Series 3",
+        "canonical": "oklch(56.7% 0.085 62.8)",
+        "darkValue": "#D3A36C",
+        "tonalRamp": [
+          "oklch(15.0% 0.051 62.8)",
+          "oklch(26.0% 0.051 62.8)",
+          "oklch(38.0% 0.085 62.8)",
+          "oklch(50.0% 0.085 62.8)",
+          "oklch(62.0% 0.085 62.8)",
+          "oklch(74.0% 0.085 62.8)",
+          "oklch(85.0% 0.085 62.8)",
+          "oklch(95.0% 0.051 62.8)"
+        ],
+        "cssVar": "--series-3"
+      },
+      "series-4": {
+        "role": "data",
+        "displayName": "Chart Series 4",
+        "canonical": "oklch(51.2% 0.125 29.6)",
+        "darkValue": "#E28B7B",
+        "tonalRamp": [
+          "oklch(15.0% 0.075 29.6)",
+          "oklch(26.0% 0.075 29.6)",
+          "oklch(38.0% 0.125 29.6)",
+          "oklch(50.0% 0.125 29.6)",
+          "oklch(62.0% 0.125 29.6)",
+          "oklch(74.0% 0.125 29.6)",
+          "oklch(85.0% 0.125 29.6)",
+          "oklch(95.0% 0.075 29.6)"
+        ],
+        "cssVar": "--series-4"
+      },
+      "series-5": {
+        "role": "data",
+        "displayName": "Chart Series 5",
+        "canonical": "oklch(59.5% 0.067 116.4)",
+        "darkValue": "#B6BE82",
+        "tonalRamp": [
+          "oklch(15.0% 0.040 116.4)",
+          "oklch(26.0% 0.040 116.4)",
+          "oklch(38.0% 0.067 116.4)",
+          "oklch(50.0% 0.067 116.4)",
+          "oklch(62.0% 0.067 116.4)",
+          "oklch(74.0% 0.067 116.4)",
+          "oklch(85.0% 0.067 116.4)",
+          "oklch(95.0% 0.040 116.4)"
+        ],
+        "cssVar": "--series-5"
+      },
+      "series-6": {
+        "role": "data",
+        "displayName": "Chart Series 6",
+        "canonical": "oklch(49.3% 0.051 321.3)",
+        "darkValue": "#BAA0C0",
+        "tonalRamp": [
+          "oklch(15.0% 0.030 321.3)",
+          "oklch(26.0% 0.030 321.3)",
+          "oklch(38.0% 0.051 321.3)",
+          "oklch(50.0% 0.051 321.3)",
+          "oklch(62.0% 0.051 321.3)",
+          "oklch(74.0% 0.051 321.3)",
+          "oklch(85.0% 0.051 321.3)",
+          "oklch(95.0% 0.030 321.3)"
+        ],
+        "cssVar": "--series-6"
+      },
+      "series-7": {
+        "role": "data",
+        "displayName": "Chart Series 7",
+        "canonical": "oklch(54.0% 0.074 195.2)",
+        "darkValue": "#70C4C4",
+        "tonalRamp": [
+          "oklch(15.0% 0.045 195.2)",
+          "oklch(26.0% 0.045 195.2)",
+          "oklch(38.0% 0.074 195.2)",
+          "oklch(50.0% 0.074 195.2)",
+          "oklch(62.0% 0.074 195.2)",
+          "oklch(74.0% 0.074 195.2)",
+          "oklch(85.0% 0.074 195.2)",
+          "oklch(95.0% 0.045 195.2)"
+        ],
+        "cssVar": "--series-7"
+      },
+      "series-8": {
+        "role": "data",
+        "displayName": "Chart Series 8",
+        "canonical": "oklch(63.3% 0.049 167.0)",
+        "darkValue": "#7FA597",
+        "tonalRamp": [
+          "oklch(15.0% 0.029 167.0)",
+          "oklch(26.0% 0.029 167.0)",
+          "oklch(38.0% 0.049 167.0)",
+          "oklch(50.0% 0.049 167.0)",
+          "oklch(62.0% 0.049 167.0)",
+          "oklch(74.0% 0.049 167.0)",
+          "oklch(85.0% 0.049 167.0)",
+          "oklch(95.0% 0.029 167.0)"
+        ],
+        "cssVar": "--series-8"
+      }
+    },
+    "themes": {
+      "light": "[data-theme] absent or light; values in the DESIGN.md frontmatter",
+      "dark": "[data-theme='dark']; per-token darkValue in colorMeta",
+      "source": "frontend/src/styles/global.css (space-separated RGB channels, consumed as rgb(var(--name) / alpha))"
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display, hero",
+        "purpose": "Landing headline only; two lines revealed line by line with GSAP."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Public section headings; 3rem from 640px."
+      },
+      "display-md": {
+        "displayName": "Display, medium",
+        "purpose": "Final call-to-action heading from 640px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Workspace result, report, empty-state and dialog titles (500 in dialogs). Italic Bodoni at 1.35rem names a document."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Metric figures, tabular lining numerals."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Plate headings."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "Chart and plate titles."
+      },
+      "base": {
+        "displayName": "Base",
+        "purpose": "Public lead paragraphs."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI text."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Labels, captions, hints, sample labels."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Table captions, kbd hints."
+      },
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "Serial numbers and tickers only, in bronze or ink."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plate",
+        "value": "0 1px 0 rgb(var(--shadow) / 0.06), 0 8px 24px -12px rgb(var(--shadow) / 0.18)",
+        "purpose": "Evidence figures on the landing page, active nav item, dark tooltip, slider thumb."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 4px rgb(var(--shadow) / 0.06), 0 18px 40px -18px rgb(var(--shadow) / 0.32)",
+        "purpose": "Hero certificate, dialogs, menus, selects, sheets, chart tooltips, info popovers, toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Default easing for sheets, rise-in and seal drawing."
+      },
+      {
+        "name": "state",
+        "value": "150ms ease-out",
+        "purpose": "Colour, border and transform changes on controls."
+      },
+      {
+        "name": "fade-in",
+        "value": "160ms ease-out",
+        "purpose": "Tab content and overlays."
+      },
+      {
+        "name": "rise-in",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1), from translateY(6px) scale(0.985)",
+        "purpose": "Dialogs and menus opening."
+      },
+      {
+        "name": "sheet-in",
+        "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Mobile navigation sheet."
+      },
+      {
+        "name": "seal-draw",
+        "value": "1.6s cubic-bezier(0.16, 1, 0.3, 1), 22ms stagger per stroke",
+        "purpose": "Guilloche strokes drawing in; complete instantly under reduced motion."
+      },
+      {
+        "name": "gsap-public",
+        "value": "GSAP expo.out: headline lines yPercent 105 over 1.1s (0.09s stagger), fades 0.8s, plate clip-path reveal 1.1s, .reveal y 18 over 0.8s on ScrollTrigger once",
+        "purpose": "Public pages only, inside gsap.matchMedia(prefers-reduced-motion: no-preference)."
+      },
+      {
+        "name": "lenis",
+        "value": "duration 1.05, expo easing, synced to the GSAP ticker",
+        "purpose": "Smooth scroll on public pages only; skipped under reduced motion; the workspace keeps native scroll."
+      },
+      {
+        "name": "spline-fade",
+        "value": "opacity 1400ms ease-out after an 8000ms settle",
+        "purpose": "Hero 3D background fade-in; mounted on idle, from 768px, WebGL2 only, not under reduced motion or Save-Data."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ],
+    "containers": [
+      {
+        "name": "public",
+        "value": "1280px (max-w-7xl), padding 20px / 32px from 640px"
+      },
+      {
+        "name": "workspace",
+        "value": "1440px main column, 240px sidebar (68px collapsed) from 1024px"
+      }
+    ],
+    "heroBackground": {
+      "name": "Metallic material study",
+      "source": "Spline Community, CC0 1.0, via a Spline public viewer iframe",
+      "url": "https://my.spline.design/metallicmaterialstudy-cqiXDIWJnegnWTOMud4gybZl/",
+      "conditions": "From 768px; WebGL2; not under prefers-reduced-motion or Save-Data; pointer-events none",
+      "wash": "linear-gradient(90deg, paper 94% at 0%, 86% at 38%, 25% at 62%, 0% at 78%) plus a 96px bottom fade to paper",
+      "credit": "Footer credit line; free-plan \"Built with Spline\" badge kept"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The only action ink: intaglio fill, paper text.",
+      "html": "<button class=\"ds-btn-primary\">Open a workspace</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:0;border-radius:5px;background:rgb(var(--intaglio));color:rgb(var(--on-intaglio));font:500 0.875rem/1.35rem \"Public Sans Variable\",\"Public Sans\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease-out,transform 150ms ease-out}.ds-btn-primary:hover{background:rgb(var(--intaglio) / 0.9)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Plate with a strong rule; border turns intaglio on hover.",
+      "html": "<button class=\"ds-btn-secondary\">Read the methodology</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid rgb(var(--rule-strong));border-radius:5px;background:rgb(var(--plate));color:rgb(var(--ink));font:500 0.875rem/1.35rem \"Public Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn-secondary:hover{border-color:rgb(var(--intaglio));background:rgb(var(--tint))}.ds-btn-secondary:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet text control with a tint ground on hover.",
+      "html": "<button class=\"ds-btn-ghost\">Sign in</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:0;border-radius:5px;background:transparent;color:rgb(var(--ink-2));font:500 0.875rem/1.35rem \"Public Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-btn-ghost:hover{background:rgb(var(--tint));color:rgb(var(--ink))}.ds-btn-ghost:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Plate field with hairline border; intaglio border on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email</span><input class=\"ds-input\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px}.ds-field-label{font:500 0.8125rem/1.15rem \"Public Sans Variable\",system-ui,sans-serif;color:rgb(var(--ink))}.ds-input{height:40px;padding:8px 12px;border:1px solid rgb(var(--rule));border-radius:5px;background:rgb(var(--plate));color:rgb(var(--ink));caret-color:rgb(var(--intaglio));font:400 0.875rem/1.35rem \"Public Sans Variable\",system-ui,sans-serif;transition:border-color 150ms}.ds-input::placeholder{color:rgb(var(--ink-3))}.ds-input:hover{border-color:rgb(var(--rule-strong))}.ds-input:focus{outline:none;border-color:rgb(var(--intaglio))}.ds-input:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:0}"
+    },
+    {
+      "name": "Segmented Choice",
+      "kind": "chip",
+      "refersTo": "button-primary",
+      "description": "Radio group of small options; the selected one fills intaglio.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-opt\" aria-checked=\"true\">Equal split</button><button class=\"ds-seg-opt\" aria-checked=\"false\">Defensive tilt</button><button class=\"ds-seg-opt\" aria-checked=\"false\">Growth tilt</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:2px;border:1px solid rgb(var(--rule));border-radius:5px;background:rgb(var(--plate))}.ds-seg-opt{padding:6px 12px;border:0;border-radius:4px;background:transparent;color:rgb(var(--ink-2));font:400 0.8125rem/1.15rem \"Public Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:color 150ms,background-color 150ms}.ds-seg-opt:hover{color:rgb(var(--ink))}.ds-seg-opt[aria-checked=\"true\"]{background:rgb(var(--intaglio));color:rgb(var(--on-intaglio))}.ds-seg-opt:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}"
+    },
+    {
+      "name": "Public Navigation",
+      "kind": "nav",
+      "refersTo": "button-ghost",
+      "description": "64px header: wordmark, ink-2 links, ghost and primary actions.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-wordmark\">InvestIQ</span><a class=\"ds-nav-link\" href=\"#\">Product</a><a class=\"ds-nav-link\" href=\"#\">Methodology</a><a class=\"ds-nav-link\" href=\"#\">Research</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;height:64px;padding:0 32px;border-bottom:1px solid rgb(var(--rule));background:rgb(var(--paper) / 0.92)}.ds-wordmark{margin-right:20px;font:600 1.35rem/1 \"Bodoni Moda Variable\",\"Bodoni Moda\",Didot,Georgia,serif;letter-spacing:-0.01em;color:rgb(var(--ink))}.ds-nav-link{padding:8px 12px;border-radius:5px;color:rgb(var(--ink-2));text-decoration:none;font:400 0.875rem/1.35rem \"Public Sans Variable\",system-ui,sans-serif;transition:color 150ms}.ds-nav-link:hover{color:rgb(var(--ink))}.ds-nav-link:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}"
+    },
+    {
+      "name": "Plate with Figure",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "Hairline plate holding a metric; gain carries an arrow, not colour alone.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-fig-label\">Expected return</div><div class=\"ds-fig-value\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg>+18.4%</div><p class=\"ds-fig-hint\">per year, in sample</p></div>",
+      "css": ".ds-plate{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid rgb(var(--rule));border-radius:6px;background:rgb(var(--plate))}.ds-fig-label,.ds-fig-hint{margin:0;font:400 0.8125rem/1.15rem \"Public Sans Variable\",system-ui,sans-serif;color:rgb(var(--ink-2))}.ds-fig-value{display:flex;align-items:center;gap:4px;font:500 1.375rem/1 \"Public Sans Variable\",system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;color:rgb(var(--gain))}"
+    },
+    {
+      "name": "Certificate",
+      "kind": "custom",
+      "refersTo": "certificate",
+      "description": "Hero plate: Lift shadow, double frame, italic Bodoni name, bronze serial, coupon table.",
+      "html": "<div class=\"ds-cert\"><div class=\"ds-cert-head\"><span class=\"ds-cert-name\">Certificate of allocation</span><span class=\"ds-serial\">IQ-4F2A-91C7</span></div><table class=\"ds-coupon\"><tr><th>MSFT</th><td>42%</td></tr><tr><th>AAPL</th><td>31%</td></tr><tr><th>XOM</th><td>15%</td></tr></table><div class=\"ds-microprint\">INVESTIQ MEAN VARIANCE PORTFOLIO RESEARCH EXPECTED RETURN VOLATILITY COVARIANCE SHARPE SORTINO DRAWDOWN</div></div>",
+      "css": ".ds-cert{position:relative;padding:32px;border:1px solid rgb(var(--rule));border-radius:8px;background:rgb(var(--plate));box-shadow:0 2px 4px rgb(var(--shadow) / 0.06),0 18px 40px -18px rgb(var(--shadow) / 0.32)}.ds-cert::before{content:\"\";position:absolute;inset:8px;border:1px solid rgb(var(--engraving) / 0.3);border-radius:6px;pointer-events:none}.ds-cert-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ds-cert-name{font:italic 400 1.35rem/1.2 \"Bodoni Moda Variable\",Didot,Georgia,serif;color:rgb(var(--ink))}.ds-serial{font:400 0.8125rem/1.15rem \"Azeret Mono Variable\",ui-monospace,monospace;letter-spacing:0.04em;color:rgb(var(--bronze))}.ds-coupon{width:100%;margin-top:20px;border-collapse:collapse;font-size:0.8125rem}.ds-coupon th{padding:6px 0;text-align:left;font:400 0.8125rem \"Azeret Mono Variable\",ui-monospace,monospace;color:rgb(var(--ink))}.ds-coupon td{text-align:right;font-family:\"Public Sans Variable\",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:rgb(var(--ink))}.ds-coupon tr{border-bottom:1px solid rgb(var(--rule) / 0.8)}.ds-coupon tr:last-child{border:0}.ds-microprint{margin-top:20px;height:9px;overflow:hidden;white-space:nowrap;border-block:1px solid rgb(var(--rule));font:5.5px/9px \"Azeret Mono Variable\",monospace;letter-spacing:0.44px;color:rgb(var(--engraving));user-select:none}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Underline strip; active tab gets a 2px intaglio underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" aria-selected=\"true\">Allocation</button><button class=\"ds-tab\" aria-selected=\"false\">Frontier</button><button class=\"ds-tab\" aria-selected=\"false\">Risk</button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px;border-bottom:1px solid rgb(var(--rule))}.ds-tab{margin-bottom:-1px;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:none;color:rgb(var(--ink-2));font:400 0.875rem/1.35rem \"Public Sans Variable\",system-ui,sans-serif;cursor:pointer;transition:color 150ms}.ds-tab:hover{color:rgb(var(--ink))}.ds-tab[aria-selected=\"true\"]{border-bottom-color:rgb(var(--intaglio));color:rgb(var(--ink));font-weight:500}.ds-tab:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Engraved Certificate",
+    "overview": "InvestIQ treats every portfolio as a security-printed document. The ground is cool certificate paper, content sits on white plates with hairline rules, and the ink is a single bottle-green intaglio. The signature is the guilloche seal: a rosette computed from the portfolio's own weights, so the same allocation always engraves the same mark and a different allocation never does. Figures are set like serial numbers (tabular, lining), serials themselves are printed in bronze mono, and microprint lettering replaces decorative dividers.\n\nThe density is that of a printed financial document rather than a dashboard: generous section rhythm on public pages (80 to 112px between sections), compact but airy plates in the workspace. Depth is almost entirely tonal and linear (paper, plate, sunk; hairline and strong rules), with two soft shadows reserved for the plates that carry the product's evidence. A high-contrast Didone does all headline work; a civic sans does everything else.\n\nThe one photographic-material exception is deliberate and scoped: on the public landing hero, from 768px, a CC0 Spline Community scene (\"Metallic material study\") of machined metal rings fills the background behind a paper wash, so the headline reads on paper and the metal shows through on the certificate side. It is credited in the footer and keeps Spline's free-plan badge. Every other surface is paper, plate and ink.",
+    "keyCharacteristics": [
+      "Cool paper ground, white plates, hairline rules; one ink colour carries all emphasis.",
+      "Guilloche seal generated from weights, drawn stroke by stroke when an allocation changes.",
+      "Bodoni Moda for engraved headlines, Public Sans for UI and every figure, Azeret Mono for serials and tickers only.",
+      "Profit and loss always paired with an arrow, sign or word; never colour alone.",
+      "Every chart of measured or forecast evidence names its sample: in sample, out of sample or forecast.",
+      "Light and dark themes share token names; only values change."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Rule",
+        "body": "Intaglio is the only action colour. Bronze marks serials, steps and cautions; it never fills a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "Every colour comes from a token (`rgb(var(--name) / alpha)`). No literal hex in components; alpha variants of tokens are allowed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Colour-Alone Rule",
+        "body": "Gain and loss carry an up-right or down-right arrow, a sign, or a word alongside their colour. Notices carry an icon per tone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-Means-Serial Rule",
+        "body": "Azeret Mono appears only on serial numbers, tickers and microprint. Figures use Public Sans tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Engraved-Headline Rule",
+        "body": "Bodoni Moda is for headlines, titles and named documents, never for UI controls, labels or body copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline-First Rule",
+        "body": "A plate is defined by its 1px rule. Add a shadow only when the plate floats (dialog, menu, certificate) or presents the page's proof.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every colour from a token, including inside charts (resolved through the chart theme).",
+      "Do pair every gain or loss colour with an arrow, sign or word.",
+      "Do label every chart of measured or forecast results as in sample, out of sample or forecast.",
+      "Do set figures in Public Sans tabular lining numerals and serials or tickers in Azeret Mono.",
+      "Do use the guilloche seal, bronze serial and microprint rule as the brand's marks; generate seals from real weights.",
+      "Do drive public-page motion with GSAP (expo-out reveals, line-by-line headline, clip-path plate reveal) inside a `prefers-reduced-motion: no-preference` match, and use Lenis on public pages only; the workspace keeps native scroll.",
+      "Do keep the Spline hero scene behind its paper wash, from 768px only, with its footer credit and the \"Built with Spline\" badge.",
+      "Do restyle shadcn/Radix primitives to these tokens rather than shipping their defaults."
+    ],
+    "donts": [
+      "Don't use bronze or engraving as a button or fill colour; intaglio is the only action ink.",
+      "Don't use gradients as decoration. The only gradients are functional: the hero paper wash and the correlation heatmap's diverging legend.",
+      "Don't use hard offset shadows or radii above 8px on plates.",
+      "Don't set body copy, labels or controls in Bodoni Moda, or figures in Azeret Mono.",
+      "Don't add 3D or WebGL backgrounds beyond the landing hero, and never show the scene on phones, under reduced motion or Save-Data.",
+      "Don't let a chart, formula or table widen the page; keep `minmax(0, 1fr)` columns and scroll the overflow inside its plate."
+    ]
+  }
+}

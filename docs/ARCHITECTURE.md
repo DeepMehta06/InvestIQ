@@ -9,7 +9,7 @@
 
 A quantitative portfolio construction engine. The user selects assets, a date range, and an optimization strategy. The backend fetches historical market data, runs the selected optimization pipeline (Historical Markowitz, ML-Enhanced, or Black-Litterman), and returns portfolio weights, risk metrics, and the full Efficient Frontier. The frontend shows the result with a step-by-step explanation of every number.
 
-Implementation status: the Historical and ML-Enhanced pipelines, the risk engine, the frontier generator, ticker search and the worked-calculation explanations are built. Black-Litterman (section 5) and the interactive charts (frontier scatter, allocation bar, strategy comparison table) are planned and are drawn here as the target design.
+Implementation status: the Historical and ML-Enhanced pipelines, the risk engine, the frontier generator, ticker search, the worked-calculation explanations, accounts and persistence (section 11), the walk-forward backtest API and the full frontend (section 12) are built. Black-Litterman (section 5) is planned.
 
 ```mermaid
 flowchart TD
@@ -357,6 +357,49 @@ For Black-Litterman, `bl_views` shape:
 
 `r2_vs_naive` above zero means the model beat guessing the average month on unseen data; below zero means it did worse. `rank_ic` is `null` with fewer than three stocks. Ridge importances are signed standardised coefficients; forest importances sum to one.
 
+`analytics` (added in the frontend redesign, optional for older saved results) holds in-sample chart data: `correlation` and `covariance` matrices, Euler `risk_contributions` (`weight`, `contribution`, `share`, summing to portfolio volatility), downsampled `series` of growth, drawdown and rolling volatility for the portfolio and an equal-weight basket, and a daily-return `histogram` with `var_95` and `cvar_95`. `analytics.sample` is always `"in_sample"`.
+
+### `POST /api/v1/backtest`
+
+Walk-forward, out-of-sample comparison of every strategy over identical windows.
+
+```json
+{ "assets": ["AAPL","MSFT","NVDA"], "start_date": "2018-01-01", "end_date": "2025-01-01",
+  "objective": "max_sharpe", "risk_free_rate": 0.05, "train_days": 504, "test_days": 63, "include_ml": false }
+```
+
+`objective` is `max_sharpe` or `min_variance`; `train_days` 126 to 2016; `test_days` 5 to 252; 2 to 30 assets. The response `data` has `sample: "out_of_sample"`, the window plan (`n_windows`, `first_test_date`, `last_test_date`), `transaction_costs: null`, and per strategy (`sample`, `ewma`, `shrinkage`, `equal_weight`, plus `ml_blend` and `ml_raw` when `include_ml`) a `summary` (annual return, volatility, Sharpe, max drawdown, total return, average one-way turnover, windows and failed windows), downsampled `series` (wealth, drawdown, rolling 63-day volatility and Sharpe) and every holding `period` with its return, turnover and weights.
+
+### Accounts: `/api/v1/auth/*`
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Create an account and sign in (201) |
+| POST | `/auth/login` | Sign in; 401 on bad credentials, 429 after 5 failures in 15 minutes |
+| POST | `/auth/logout` | End the current session |
+| GET | `/auth/me` | Current user and the session's CSRF token (401 when signed out) |
+| PATCH | `/auth/me` | Change display name |
+| DELETE | `/auth/me` | Delete the account and all its data (password required) |
+| POST | `/auth/password/change` | Change password; signs out other sessions |
+| POST | `/auth/password/forgot` | Send a reset link (always 202, never reveals whether the account exists) |
+| POST | `/auth/password/reset` | Set a new password from a single-use token; signs out every session |
+
+Auth responses return `{ "user": {...}, "csrf_token": "..." }`. Every POST, PATCH or DELETE made with a session cookie must carry `X-CSRF-Token`.
+
+### Saved analyses and history
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/analyses?kind=` | List the user's saved analyses with summaries |
+| POST | `/analyses` | Save `{kind, name, notes, request, result}` |
+| GET | `/analyses/{id}` | One analysis with its full request and result |
+| PATCH | `/analyses/{id}` | Rename or edit notes |
+| DELETE | `/analyses/{id}` | Delete permanently |
+| GET | `/history?limit=` | Recent runs, recorded automatically for signed-in users |
+| DELETE | `/history` | Clear run history |
+
+Another user's analysis answers 404, never 403, so ids cannot be probed.
+
 ### `GET /api/v1/health`
 
 **Response:**
@@ -403,9 +446,21 @@ Finds stocks and ETFs on Yahoo Finance by company name or ticker (1 to 50 charac
 ```
 portfolio-optimizer/
 ├── backend/
+│   ├── analyses/
+│   │   └── routes.py              # Saved analyses and run history (per user)
 │   ├── api/
+│   │   ├── errors.py              # ApiError rendered in the standard envelope
 │   │   ├── models.py              # Request validation
-│   │   └── routes.py              # FastAPI route handlers
+│   │   └── routes.py              # Health, search, optimize, backtest
+│   ├── auth/
+│   │   ├── dependencies.py        # Session lookup and CSRF enforcement
+│   │   ├── mailer.py              # Reset links by SMTP or backend log
+│   │   ├── rate_limit.py          # Failed sign-in limiter
+│   │   ├── routes.py              # Register, login, logout, profile, reset, delete
+│   │   └── security.py            # argon2id hashing, tokens, digests
+│   ├── db/
+│   │   ├── database.py            # Engine, sessions, schema bootstrap
+│   │   └── models.py              # users, auth_sessions, reset tokens, analyses, run_history
 │   ├── core/
 │   │   ├── config.py              # Settings, constants, env vars
 │   │   └── logger.py              # Logging setup
@@ -423,8 +478,10 @@ portfolio-optimizer/
 │   │   ├── black_litterman.py     # BL model (Phase 4)
 │   │   └── frontier.py            # Efficient Frontier generator
 │   ├── risk/
+│   │   ├── analytics.py           # Correlation, risk contributions, series, histogram
 │   │   └── metrics.py             # All risk metric calculations
 │   ├── evaluation/
+│   │   ├── backtest.py            # Chart-ready walk-forward payload for the API
 │   │   └── walk_forward.py        # Out-of-sample strategy comparison
 │   ├── tests/
 │   │   ├── test_markowitz.py
@@ -438,30 +495,26 @@ portfolio-optimizer/
 │   └── main.py                    # FastAPI entry point
 ├── frontend/
 │   ├── src/
+│   │   ├── app/                   # AppLayout (sidebar, top bar), CommandMenu, guards, route errors
+│   │   ├── auth/                  # AuthProvider and useAuth (session via cookie, CSRF token in memory)
+│   │   ├── theme/                 # Light and dark token sets
 │   │   ├── components/
-│   │   │   ├── AppShell/, TopBar/
-│   │   │   ├── ConfigPanel/        # asset search, strategy, objective, model blend
-│   │   │   ├── MetricsRow/
-│   │   │   ├── ResultsArea/        # MLPanel, ExplainPanel, MLExplainSteps, explain/
-│   │   │   ├── common/             # InfoTip, Tex (KaTeX)
-│   │   │   ├── EfficientFrontierChart/   # planned
-│   │   │   ├── AllocationChart/          # planned
-│   │   │   └── ComparisonTable/          # planned
-│   │   ├── hooks/
-│   │   │   ├── useOptimize.ts     # Optimization API call + state
-│   │   │   └── useTickerSearch.ts # Debounced ticker search
-│   │   ├── store/
-│   │   │   └── usePortfolioStore.ts
-│   │   ├── services/
-│   │   │   └── apiService.ts
-│   │   ├── types/
-│   │   │   └── index.ts
-│   │   ├── utils/
-│   │   │   ├── format.ts          # Percent, date, number formatting
-│   │   │   └── ml.ts              # ML clue names and verdict rule
-│   │   └── styles/
-│   │       └── global.css
-│   ├── public/
+│   │   │   ├── brand/             # Seal (guilloche from weights), Wordmark, Serial, Microprint
+│   │   │   ├── charts/            # Frontier, allocation, heatmap, time series, histogram, risk shares
+│   │   │   ├── results/           # Metrics, allocation, frontier, risk, findings, save dialog
+│   │   │   ├── ResultsArea/       # MLPanel, ExplainPanel, MLExplainSteps (worked LaTeX maths)
+│   │   │   ├── ConfigPanel/       # Asset search and chips, strategy, objective, model blend
+│   │   │   ├── marketing/         # Public header and footer
+│   │   │   ├── ui/                # shadcn/Radix primitives restyled to tokens
+│   │   │   ├── vendor/react-bits/ # Magnet (with licence)
+│   │   │   └── common/            # InfoTip, Tex, Figure, Notice, EmptyState, PageHeader
+│   │   ├── pages/                 # public/, auth/, app/
+│   │   ├── hooks/                 # useOptimize, useBacktest, useAnalyses, useTickerSearch, useLenis
+│   │   ├── store/                 # usePortfolioStore, useBacktestStore
+│   │   ├── services/apiService.ts # The only module that calls the backend
+│   │   ├── lib/                   # guilloche, findings, exporters, utils
+│   │   ├── types/index.ts         # API contract types
+│   │   └── styles/global.css      # Design tokens, base styles, print styles
 │   └── package.json
 ├── docs/
 │   ├── RULES.md
@@ -505,3 +558,47 @@ portfolio-optimizer/
 | Frontend state | Zustand | Lightweight, no boilerplate, sufficient for this scale |
 | Styling | Tailwind CSS | Enforces the design token system, no CSS file sprawl |
 | Language (frontend) | TypeScript (strict) | Catches API contract mismatches at compile time |
+| Persistence | SQLAlchemy 2 + SQLite (PostgreSQL by URL) | No external service to run locally; same code in production |
+| Password hashing | argon2id (`argon2-cffi`) | Memory-hard, current OWASP recommendation |
+| Sessions | Server-side, opaque token in an httpOnly cookie | Revocable on logout and password change; nothing readable by scripts |
+| UI primitives | shadcn/ui on Radix, restyled | Accessible behaviour without importing a foreign visual style |
+| Motion | GSAP + ScrollTrigger; Lenis on public pages | Orchestrated, cleaned up by `useGSAP`; the app keeps native scrolling |
+
+---
+
+## 11. Accounts and persistence
+
+```mermaid
+flowchart LR
+    B["Browser"] -->|"httpOnly session cookie + X-CSRF-Token"| A["FastAPI auth dependencies"]
+    A --> S["auth_sessions (SHA-256 of token)"]
+    A --> U["users (argon2id hash)"]
+    A --> R["password_reset_tokens (hashed, 30 min, single use)"]
+    A --> N["analyses (request, result, summary)"]
+    A --> H["run_history"]
+    R -->|"SMTP when configured, else backend log"| M["Reset e-mail"]
+```
+
+- SQLAlchemy 2 with SQLite by default (`DATABASE_URL`, file `investiq.db`); any SQLAlchemy URL such as PostgreSQL works without code changes. Tables are created on startup.
+- Session cookies are random 256-bit tokens; only their SHA-256 is stored. `SameSite=Lax`, `HttpOnly`, `Secure` via `COOKIE_SECURE=true` in production.
+- CSRF: every unsafe request with a session must send the session's CSRF token in `X-CSRF-Token`.
+- The login limiter is in memory per process; a multi-process deployment needs a shared store.
+- Price cache: one download per basket at a time, written atomically, unreadable files discarded and refetched.
+
+## 12. Frontend
+
+React 19, React Router 7 (lazy routes), Zustand, Tailwind 3 with CSS-variable tokens, shadcn/Radix primitives, Recharts, KaTeX, GSAP and Lenis (public pages only). The API is called through `services/apiService.ts` only; in development Vite proxies `/api` to the backend (`INVESTIQ_API_ORIGIN`, default `http://127.0.0.1:8000`) so the session cookie is first-party.
+
+| Route | Page |
+|---|---|
+| `/` | Landing (live result from the engine) |
+| `/methodology` | Methodology with formulas and limitations |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Accounts |
+| `/app` | Overview (protected) |
+| `/app/optimize` | Optimizer |
+| `/app/strategy-lab` | Methods, ML diagnostics, evidence |
+| `/app/risk` | Risk analytics |
+| `/app/backtest` | Walk-forward backtesting |
+| `/app/reports`, `/app/reports/:id` | Research reports and exports |
+| `/app/saved` | Saved analyses and run history |
+| `/app/settings` | Profile, password, theme, data |

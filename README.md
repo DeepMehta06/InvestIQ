@@ -1,6 +1,6 @@
-# Portfolio Optimization Engine
+# InvestIQ
 
-> A portfolio optimization platform that splits your money across stocks and shows every step of the maths. It compares a Historical mean-variance strategy and an ML-Enhanced strategy (Black-Litterman is planned), reports modern risk metrics, builds the efficient frontier, and explains each number in plain language with worked formulas.
+> Quantitative portfolio research with the working shown. InvestIQ optimizes long-only portfolios with mean-variance methods (historical estimators and an ML-blended forecast; Black-Litterman is planned), measures risk, tests every method out of sample with walk-forward backtests, and explains each number with worked formulas. Accounts keep saved analyses, run history and printable research reports.
 
 ---
 
@@ -9,6 +9,8 @@
 - Pick any stocks or ETFs on Yahoo Finance, including Indian listings (`.NS` for NSE, `.BO` for BSE), a date range, a strategy and a goal.
 - Get the best split of your money, long-only and fully invested, plus Expected Return, Volatility, Sharpe, Sortino, Max Drawdown, VaR and CVaR.
 - Every number in the UI comes with a plain-language explanation and a step-by-step worked calculation using your own results, written in LaTeX.
+- A walk-forward backtest refits every method on rolling windows and judges it only on unseen days, against an equal-weight baseline, with turnover reported.
+- Accounts (argon2 passwords, httpOnly session cookies, CSRF protection, password reset) keep saved analyses with their exact settings, an automatic run history, and research reports that print to PDF and export CSV and JSON.
 - The ML-Enhanced strategy trains a model on past price behaviour to forecast each stock's next month, blends the forecast with a cautious historical estimate, and shows a report card of how it did on months it had not seen. It is not guaranteed to beat the Historical strategy, and the app says so when it does not.
 
 ---
@@ -24,13 +26,15 @@ graph TD
     RISK["Risk Engine + Efficient Frontier"]
     BL["Black-Litterman Module\n(planned)"]
     DATA["Data Layer\n(yfinance + parquet cache)"]
+    DB["Accounts and saved analyses\n(SQLAlchemy + SQLite)"]
 
-    UI -->|"POST /optimize\nGET /search\nGET /health"| API
+    UI -->|"/optimize, /backtest, /search\n/auth/*, /analyses, /history"| API
     API --> OPT
     OPT --> ML
     OPT --> RISK
     OPT -.-> BL
     OPT --> DATA
+    API --> DB
 ```
 
 Full diagrams, the API contract and the technology decisions are in `docs/ARCHITECTURE.md`.
@@ -55,6 +59,8 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn backend.main:app --reload --port 8000
 ```
+
+The first start creates `investiq.db` (SQLite) in the repository root. Password reset links are e-mailed when `SMTP_HOST` is set; otherwise they are printed in this terminal.
 
 `requirements.txt` pins `osqp` and `qdldl` on purpose: newer `qdldl` crashes on import on Windows once pandas has loaded `pyarrow`.
 
@@ -133,9 +139,11 @@ python scripts/run_phase_1.py     # runs all backend + frontend checks
 ```bash
 cd frontend
 npm install
-cp .env.example .env      # set VITE_API_URL
+cp .env.example .env      # VITE_API_URL=/api/v1 (proxied by Vite)
 npm run dev               # http://localhost:5173
 ```
+
+Vite proxies `/api` to the backend so the session cookie stays first-party. If the backend runs elsewhere, start Vite with `INVESTIQ_API_ORIGIN`, for example `INVESTIQ_API_ORIGIN=http://127.0.0.1:8001 npm run dev`. Use `127.0.0.1` rather than `localhost` if another program (Docker, WSL) also listens on the port over IPv6.
 
 Frontend checks:
 
@@ -160,7 +168,13 @@ Backend settings live in `backend/core/config.py` and can be overridden from a `
 | `ML_HORIZON_DAYS` | `21` | Trading days the ML model forecasts ahead |
 | `ML_MIN_HISTORY_DAYS` | `756` | Minimum history for the ML strategy (about 3 years) |
 | `ML_CACHE_SIZE` | `16` | Trained forecasts kept in memory |
-| `VITE_API_URL` | `http://localhost:8000/api/v1` | Frontend API base URL (in `frontend/.env`) |
+| `DATABASE_URL` | `sqlite:///<repo>/investiq.db` | Any SQLAlchemy URL, e.g. PostgreSQL |
+| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS so session cookies are Secure |
+| `SESSION_TTL_DAYS` | `14` | Session lifetime |
+| `FRONTEND_URL` | `http://localhost:5173` | Origin used in password-reset links |
+| `CORS_ORIGINS` | local Vite ports | JSON list of allowed origins when the frontend is served elsewhere |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS` | unset | Mail delivery for reset links |
+| `VITE_API_URL` | `/api/v1` | Frontend API base URL (in `frontend/.env`) |
 
 Other tunables (frontier points, VaR confidence, EWMA half-life, forest and Ridge parameters, feature windows) are listed in `backend/core/config.py`.
 
@@ -174,9 +188,7 @@ Other tunables (frontier points, VaR confidence, EWMA half-life, forest and Ridg
 | Phase 2 — Core Optimization | ✅ Complete (historical method) |
 | Phase 3 — ML Enhancement | ✅ Complete (backend and frontend) |
 | Phase 4 — Black-Litterman | ⬜ Not started |
-| Phase 5 — Frontend Charts | ⬜ Not started |
-
-Phase 5 adds the interactive efficient-frontier chart, allocation chart and strategy comparison table. The results area currently shows the metrics, the ML panel and the worked explanations.
+| Phase 5 — Product redesign, charts, accounts | ✅ Complete (see `docs/phases/PHASE_5.md`) |
 
 ---
 
@@ -187,6 +199,9 @@ Phase 5 adds the interactive efficient-frontier chart, allocation chart and stra
 | GET | `/api/v1/health` | Service health check |
 | GET | `/api/v1/search?q=` | Find stocks and ETFs by name or ticker (any Yahoo Finance listing, e.g. `reliance`, `TCS.NS`) |
 | POST | `/api/v1/optimize` | Run portfolio optimization (`historical` or `ml`) |
+| POST | `/api/v1/backtest` | Walk-forward out-of-sample comparison of every strategy |
+| * | `/api/v1/auth/*` | Register, sign in and out, profile, password change and reset, account deletion |
+| * | `/api/v1/analyses`, `/api/v1/history` | Saved analyses and run history of the signed-in user |
 
 ---
 
@@ -196,6 +211,8 @@ Phase 5 adds the interactive efficient-frontier chart, allocation chart and stra
 - The ML strategy is not guaranteed to beat the Historical one. In the walk-forward tests so far the result was mixed (see `docs/phases/PHASE_3.md`), and the app reports when the model does not beat a plain baseline.
 - The risk-free rate defaults to 5% (a US-style figure) for every market, and stocks in different currencies are mixed without currency adjustment.
 - Prices come from Yahoo Finance and depend on its availability. An American ADR and its home-market listing are different tickers with different prices.
+- Backtests charge no transaction costs; turnover is reported so their effect can be judged.
+- The failed-login limiter is in memory, so it resets on restart and is per process.
 - This is an educational and research tool, not financial advice.
 
 ---
@@ -205,7 +222,9 @@ Phase 5 adds the interactive efficient-frontier chart, allocation chart and stra
 | File | Contents |
 |---|---|
 | `docs/ARCHITECTURE.md` | System design, pipelines, API contract, repository structure, technology decisions |
-| `docs/DESIGN.md` | Visual identity and UX principles |
+| `docs/DESIGN.md` | Visual identity and design system (Security Engraving) |
+| `docs/DESIGN_DIRECTION.md` | Design research and direction behind the redesign |
+| `PRODUCT.md` | Product truth: users, purpose, constraints |
 | `docs/RULES.md` | Coding rules and quality gates |
 | `docs/phases/` | One file per phase: what was built, design decisions, evidence, checklist |
 
