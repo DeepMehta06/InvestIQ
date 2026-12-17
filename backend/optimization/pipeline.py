@@ -9,6 +9,7 @@ from backend.optimization.estimators import estimate
 from backend.optimization.frontier import generate_frontier, portfolio_point
 from backend.optimization.markowitz import max_sharpe, min_variance, optimize
 from backend.optimization.ml_optimizer import ml_details, ml_estimates
+from backend.risk.analytics import build_analytics
 from backend.risk.metrics import calculation_details, compute_risk_metrics
 
 logger = get_logger(__name__)
@@ -84,6 +85,7 @@ def run_pipeline(request: OptimizeRequest) -> dict:
         "details": calculation_details(
             returns, weights, inputs.mu, inputs.cov, request.risk_free_rate
         ),
+        "analytics": build_analytics(returns, weights, inputs.cov),
         "min_variance_point": point(min_variance, inputs.cov),
         "max_sharpe_point": point(
             max_sharpe, inputs.mu, inputs.cov, request.risk_free_rate

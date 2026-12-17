@@ -41,3 +41,7 @@ venv312/
 # IDE settings (ignore by default)
 .vscode/*
 !.vscode/extensions.json
+# Local database and design tooling scratch
+investiq.db*
+.impeccable/detect.json
+.impeccable/serve-orig.out

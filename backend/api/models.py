@@ -139,3 +139,48 @@ class OptimizeRequest(BaseModel):
         if len(v) < 2:
             raise ValueError("At least 2 assets are required for optimization.")
         return v
+
+
+class BacktestRequest(BaseModel):
+    """Request body for POST /api/v1/backtest."""
+
+    assets: list[str]
+    start_date: str  # YYYY-MM-DD
+    end_date: str  # YYYY-MM-DD
+    objective: str = "max_sharpe"  # "max_sharpe" | "min_variance"
+    risk_free_rate: float = settings.risk_free_rate
+    train_days: int = settings.backtest_train_days
+    test_days: int = settings.backtest_test_days
+    include_ml: bool = False
+
+    @field_validator("assets")
+    @classmethod
+    def min_assets(cls, v: list[str]) -> list[str]:
+        """Require between two and thirty tickers."""
+        if not 2 <= len(v) <= 30:
+            raise ValueError("Choose between 2 and 30 assets.")
+        return v
+
+    @field_validator("objective")
+    @classmethod
+    def valid_objective(cls, v: str) -> str:
+        """Backtests support only objectives that need no target."""
+        if v not in ("max_sharpe", "min_variance"):
+            raise ValueError("objective must be max_sharpe or min_variance.")
+        return v
+
+    @field_validator("train_days")
+    @classmethod
+    def valid_train(cls, v: int) -> int:
+        """Training windows run from about 6 months to 8 years."""
+        if not 126 <= v <= 2016:
+            raise ValueError("train_days must be between 126 and 2016.")
+        return v
+
+    @field_validator("test_days")
+    @classmethod
+    def valid_test(cls, v: int) -> int:
+        """Holding windows run from one week to one year."""
+        if not 5 <= v <= 252:
+            raise ValueError("test_days must be between 5 and 252.")
+        return v

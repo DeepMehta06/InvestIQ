@@ -17,7 +17,40 @@ class Settings(BaseSettings):
     app_description: str = (
         "Markowitz, ML-enhanced, and Black-Litterman portfolio optimization API."
     )
-    cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+    ]
+
+    # Persistence and auth
+    database_url: str = f"sqlite:///{(project_root / 'investiq.db').as_posix()}"
+    session_cookie_name: str = "iq_session"
+    csrf_header_name: str = "X-CSRF-Token"
+    session_ttl_days: int = 14
+    cookie_secure: bool = False
+    password_min_length: int = 10
+    password_max_length: int = 256
+    reset_token_ttl_minutes: int = 30
+    login_max_failures: int = 5
+    login_lockout_minutes: int = 15
+    frontend_url: str = "http://localhost:5173"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "InvestIQ <no-reply@investiq.local>"
+    smtp_starttls: bool = True
+    history_limit: int = 200
+    analysis_max_bytes: int = 4_000_000
+
+    # Analytics and backtesting
+    series_max_points: int = 400
+    histogram_bins: int = 40
+    rolling_window_days: int = 63
+    backtest_train_days: int = 504
+    backtest_test_days: int = 63
 
     # Finance
     risk_free_rate: float = 0.05
