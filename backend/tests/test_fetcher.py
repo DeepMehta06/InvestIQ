@@ -73,3 +73,64 @@ def test_short_history_keeps_insufficient_data_error(monkeypatch, tmp_path):
     monkeypatch.setattr(fetcher.settings, "cache_dir", tmp_path)
     with pytest.raises(ValueError, match="Insufficient data: AAPL"):
         fetcher.fetch_prices(["AAPL", "NEW"], "2024-01-01", "2024-03-15")
+
+
+def _good_frame() -> pd.DataFrame:
+    index = pd.date_range("2022-01-03", periods=300, freq="B")
+    columns = pd.MultiIndex.from_product([["Close"], ["AAPL", "MSFT"]])
+    return pd.DataFrame(100.0, index=index, columns=columns)
+
+
+def test_corrupt_cache_file_is_discarded_and_refetched(monkeypatch, tmp_path):
+    """A truncated cache file no longer breaks every later request."""
+    from backend.data import fetcher
+
+    calls = []
+
+    def download(*args, **kwargs):
+        calls.append(1)
+        return _good_frame()
+
+    monkeypatch.setattr(fetcher.yf, "download", download)
+    monkeypatch.setattr(fetcher.settings, "cache_dir", tmp_path)
+    (tmp_path / "AAPL_MSFT_2022-01-01_2023-06-01.parquet").write_bytes(b"PAR1 trunc")
+    prices = fetcher.fetch_prices(["AAPL", "MSFT"], "2022-01-01", "2023-06-01")
+    assert list(prices.columns) == ["AAPL", "MSFT"]
+    assert len(calls) == 1
+    again = fetcher.fetch_prices(["AAPL", "MSFT"], "2022-01-01", "2023-06-01")
+    assert len(calls) == 1
+    pd.testing.assert_frame_equal(prices, again, check_freq=False)
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_concurrent_requests_share_one_download(monkeypatch, tmp_path):
+    """Two simultaneous requests for one basket download once and both succeed."""
+    import threading
+    import time
+
+    from backend.data import fetcher
+
+    calls = []
+
+    def slow_download(*args, **kwargs):
+        calls.append(1)
+        time.sleep(0.2)
+        return _good_frame()
+
+    monkeypatch.setattr(fetcher.yf, "download", slow_download)
+    monkeypatch.setattr(fetcher.settings, "cache_dir", tmp_path)
+    results = []
+    threads = [
+        threading.Thread(
+            target=lambda: results.append(
+                fetcher.fetch_prices(["AAPL", "MSFT"], "2022-01-01", "2023-06-01")
+            )
+        )
+        for _ in range(2)
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(results) == 2
+    assert len(calls) == 1
