@@ -2,6 +2,21 @@
 
 > Quantitative portfolio research with the working shown. InvestIQ optimizes long-only portfolios with mean-variance methods (historical estimators and an ML-blended forecast; Black-Litterman is planned), measures risk, tests every method out of sample with walk-forward backtests, and explains each number with worked formulas. Accounts keep saved analyses, run history and printable research reports.
 
+**Documentation:** [Architecture](docs/ARCHITECTURE.md) · [Design System](docs/DESIGN.md) · [Design Direction](docs/DESIGN_DIRECTION.md) · [Product](PRODUCT.md) · [Rules](docs/RULES.md) · [Phase Log](docs/phases/)
+
+---
+
+## Screenshots
+
+|  |  |
+|---|---|
+| ![Landing page hero](docs/images/landing-hero.jpg) | ![Portfolio optimizer](docs/images/optimizer.jpg) |
+| Landing — the live allocation certificate | Optimizer — weights, risk and the efficient frontier for a chosen strategy |
+| ![Overview workspace](docs/images/overview.jpg) | ![Risk analytics](docs/images/risk-analytics.jpg) |
+| Overview — the signed-in workspace, latest saved run and run history | Risk analytics — correlation, risk contribution and VaR/CVaR |
+| ![Backtesting](docs/images/backtesting.jpg) |  |
+| Backtesting — out-of-sample findings across every strategy, with caveats stated plainly |  |
+
 ---
 
 ## What it does
@@ -219,14 +234,14 @@ Other tunables (frontier points, VaR confidence, EWMA half-life, forest and Ridg
 
 ## Documentation
 
-| File | Contents |
+| Doc | Contents |
 |---|---|
-| `docs/ARCHITECTURE.md` | System design, pipelines, API contract, repository structure, technology decisions |
-| `docs/DESIGN.md` | Visual identity and design system (Security Engraving) |
-| `docs/DESIGN_DIRECTION.md` | Design research and direction behind the redesign |
-| `PRODUCT.md` | Product truth: users, purpose, constraints |
-| `docs/RULES.md` | Coding rules and quality gates |
-| `docs/phases/` | One file per phase: what was built, design decisions, evidence, checklist |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, pipelines, API contract, repository structure, technology decisions |
+| [docs/DESIGN.md](docs/DESIGN.md) | Visual identity and design system (Security Engraving) |
+| [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) | Design research and direction behind the redesign |
+| [PRODUCT.md](PRODUCT.md) | Product truth: users, purpose, constraints |
+| [docs/RULES.md](docs/RULES.md) | Coding rules and quality gates |
+| [docs/phases/](docs/phases/) | One file per phase: what was built, design decisions, evidence, checklist |
 
 ---
 
